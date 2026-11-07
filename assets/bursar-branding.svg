@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">Bursar Control Room — AI investigates. Humans authorize.</title>
+  <desc id="desc">Bursar Control Room branding with a violet gate icon and an invoice review workflow.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8F7FC"/><stop offset="1" stop-color="#EEEAFB"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A5AF8"/><stop offset="1" stop-color="#5C36D4"/></linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1110" cy="88" r="230" fill="#E4DDFB" opacity=".7"/>
+  <circle cx="1210" cy="570" r="190" fill="#DDD4FA" opacity=".65"/>
+  <g transform="translate(96 112)">
+    <rect width="128" height="128" rx="32" fill="url(#violet)"/>
+    <path d="M0 64h128" stroke="#F8F7FC" stroke-width="12"/>
+    <circle cx="64" cy="64" r="15" fill="#F8F7FC"/><circle cx="64" cy="64" r="7" fill="#6E4AE8"/>
+  </g>
+  <text x="96" y="316" fill="#18233D" font-family="Inter,Helvetica,Arial,sans-serif" font-size="70" font-weight="700" letter-spacing="-2">Bursar</text>
+  <text x="100" y="360" fill="#77728D" font-family="Inter,Helvetica,Arial,sans-serif" font-size="23" font-weight="600" letter-spacing="4">CONTROL ROOM</text>
+  <text x="96" y="454" fill="#18233D" font-family="Inter,Helvetica,Arial,sans-serif" font-size="38" font-weight="700">AI investigates. Humans authorize.</text>
+  <text x="96" y="502" fill="#5C6173" font-family="Inter,Helvetica,Arial,sans-serif" font-size="23">Switch-connected invoice review with a human decision gate.</text>
+  <g transform="translate(96 554)"><rect width="248" height="38" rx="19" fill="#6E4AE8"/><text x="20" y="26" fill="white" font-family="Inter,Helvetica,Arial,sans-serif" font-size="16" font-weight="700">BURSAR CONTROL ROOM</text></g>
+</svg>

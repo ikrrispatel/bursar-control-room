@@ -1,26 +1,42 @@
-# Bursar Control Room
+<div align="center">
+  <img src="assets/bursar-logo.svg" alt="Bursar Control Room" width="520">
+  <h1>AI investigates. Humans authorize.</h1>
+  <p>Switch-centered, human-gated invoice review for procurement teams.</p>
+  <p>
+    <a href="https://youtu.be/zcZrPnxpJew">▶ Watch the 46-second demo</a>
+    · <a href="DEMO.md">Read the verified demo path</a>
+  </p>
+  <p>
+    <a href="https://github.com/ikrrispatel/bursar-control-room/actions/workflows/ci.yml"><img src="https://github.com/ikrrispatel/bursar-control-room/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+    <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB" alt="Python 3.12 or newer">
+    <img src="https://img.shields.io/badge/License-MIT-2F855A" alt="MIT license">
+  </p>
+</div>
 
-Bursar is a Switch-first procurement and invoice-review control room. A human
-posts an invoice intake in the Switch-connected Bursar Control Room,
-`bursar-reviewer` contributes visible typed findings, deterministic controls
-surface duplicates/evidence/matching risk, and a finance reviewer must decide
-before any simulated ledger result can be created.
+## What it does
 
-Mattermost/Switch is the workflow surface; this Streamlit app is read-only
-inspection. The repository also includes a deterministic local fixture mode for
-offline demos. See [DEMO.md](DEMO.md) for the 90-second path and the exact
-verified live boundaries.
+Bursar turns invoice review into a visible team-room workflow: a requester posts
+synthetic intake in the Switch-connected **Bursar Control Room**, the named
+`bursar-reviewer` teammate contributes five typed checks, and an authorized
+finance reviewer decides in the same room. The ledger is locked before the
+decision and a simulated ledger result is created only after approval or a
+reasoned override.
 
-The project is built on the open-source Invoice-to-Pay Agent AP foundation,
-using FastAPI, LangGraph, Pydantic, LiteParse, and Docling where applicable.
+The five controls are extraction, duplicate detection, evidence completeness,
+purchase-order/delivery matching, and risk. Every case retains an evidence
+passport, audit event, and ordered timeline. Mattermost/Switch is the workflow
+surface; the Streamlit dashboard is read-only inspection.
 
-[![CI](https://github.com/mshojaei77/invoice-to-pay-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mshojaei77/invoice-to-pay-agent/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![FastAPI](https://img.shields.io/badge/FastAPI-ready-009688)
-![LangGraph](https://img.shields.io/badge/LangGraph-agentic-purple)
+The verified live approval path uses the Console-compatible Mattermost relay
+bridged into the existing Switch room. The clone-reproducible offline path uses
+deterministic synthetic fixtures. Fixture mode is not real document extraction.
+The separate external client connection to the Console-managed agent is not
+claimed: current standalone Switch agent clients use WebSocket, SSE is
+legacy/deprecated compatibility transport, and Switch Console or its sidecar
+owns the managed watcher and connection. The historical attempted connection
+returned HTTP 410; this does not invalidate the verified Mattermost workflow.
 
-## What It Does
+## Foundation workflow
 
 The workflow accepts invoice support documents and runs them through a finance
 control graph:
@@ -368,7 +384,7 @@ services and the human decision gate remain authoritative.
 
 Prerequisites:
 
-- Python 3.11+
+- Python 3.12+
 - `uv`
 
 Install and test:

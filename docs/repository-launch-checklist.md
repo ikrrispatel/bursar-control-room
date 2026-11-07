@@ -4,10 +4,10 @@ Use this before sharing the project on LinkedIn, Hacker News, Reddit, or with AP
 
 ## GitHub Profile
 
-- Add repository description: `Open-source AP automation prototype for invoice capture, PO/receipt matching, exception routing, fraud controls, approval gates, and ERP-ready audit logs.`
-- Add topics: `accounts-payable`, `invoice-processing`, `ap-automation`, `finance-automation`, `procure-to-pay`, `invoice-to-pay`, `langgraph`, `fastapi`, `pydantic`, `document-ai`, `erp`, `netsuite`, `sap`, `mlops`, `llm-agents`.
+- Add repository description: `Switch-centered, human-gated invoice review for procurement teams.`
+- Add topics: `switch`, `ai-agents`, `invoice-processing`, `accounts-payable`, `human-in-the-loop`, `mattermost`, `procurement`, `auditability`.
 - Confirm the root `LICENSE` file is present.
-- Add a short demo GIF or video to the README once recorded.
+- Link the verified 46-second demo: `https://youtu.be/zcZrPnxpJew`.
 - Link [docs/demo-report.md](demo-report.md) from any launch post.
 
 ## Launch Message
@@ -15,7 +15,7 @@ Use this before sharing the project on LinkedIn, Hacker News, Reddit, or with AP
 Lead with the workflow pain:
 
 ```text
-I built an open-source Invoice-to-Pay Agent.
+I built Bursar Control Room, a Switch-centered invoice review workflow.
 
 Not another "send PDF to LLM" demo.
 
@@ -33,9 +33,9 @@ what is the AP exception that still wastes the most time in real companies?
 
 ## Demo Assets
 
-- Clean invoice path: PO matched, delivery matched, low risk, auto-post candidate.
-- Exception path: missing PO/delivery evidence, human approval required, payment held, ERP not posted.
-- Technical proof: LangGraph workflow, FastAPI routes, Pydantic schemas, approval interrupt, audit log, pytest scenarios.
+- Live clean path: Switch/Mattermost intake, named `bursar-reviewer` findings, authorized approval, and simulated ledger result.
+- Offline exception path: duplicate blocking, missing-evidence clarification, conflicting-evidence escalation, and reasoned override.
+- Technical proof: typed findings, deterministic policy controls, human-only decisions, evidence passport, audit timeline, and pytest scenarios.
 
 ## Good First Issues
 

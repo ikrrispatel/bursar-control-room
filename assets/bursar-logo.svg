@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="180" viewBox="0 0 720 180" role="img" aria-labelledby="title desc">
+  <title id="title">Bursar Control Room</title>
+  <desc id="desc">Violet gate icon with a centered dot and Bursar Control Room wordmark.</desc>
+  <rect width="720" height="180" rx="28" fill="#F8F7FC"/>
+  <g transform="translate(34 34)">
+    <rect width="112" height="112" rx="28" fill="#6E4AE8"/>
+    <path d="M0 56h112" stroke="#F8F7FC" stroke-width="10"/>
+    <circle cx="56" cy="56" r="13" fill="#F8F7FC"/>
+    <circle cx="56" cy="56" r="6" fill="#6E4AE8"/>
+  </g>
+  <text x="178" y="91" fill="#18233D" font-family="Inter,Helvetica,Arial,sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5">Bursar</text>
+  <text x="181" y="128" fill="#77728D" font-family="Inter,Helvetica,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="2">CONTROL ROOM</text>
+</svg>

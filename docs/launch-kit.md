@@ -5,38 +5,26 @@
 Description:
 
 ```text
-Open-source invoice-to-pay agent for AP automation: OCR/VLM extraction, 3-way matching, approvals, fraud checks, ERP mock posting, evals, and audit logs.
+Switch-centered, human-gated invoice review for procurement teams.
 ```
 
 Website:
 
 ```text
-https://mshojaei77.github.io/invoice-to-pay-agent
+https://github.com/ikrrispatel/bursar-control-room
 ```
 
 Topics:
 
 ```text
-accounts-payable
+switch
+ai-agents
 invoice-processing
-invoice-automation
-ap-automation
-finance-automation
-ai-agent
-agentic-ai
-langgraph
-fastapi
-pydantic
-document-ai
-ocr
-intelligent-document-processing
-erp
-netsuite
-po-matching
-fraud-detection
+accounts-payable
 human-in-the-loop
-llm-evaluation
-python
+mattermost
+procurement
+auditability
 ```
 
 ## Issues To Open
@@ -55,12 +43,12 @@ Use the `good first issue` label for 1-6 and `help wanted` for 7-8.
 ## Warm DM
 
 ```text
-Hey - I built a small open-source invoice-to-pay agent.
+Hey — I built Bursar Control Room, a Switch-centered invoice review workflow.
 
-Not just OCR: it models PO matching, duplicate checks, approval routing, fraud controls, ERP mock posting, and audit logs as a LangGraph workflow.
+The AI investigates extraction, duplicates, evidence, matching, and risk in a shared room. A finance reviewer owns the decision, and the simulated ledger stays locked until approval.
 
 Would love your blunt feedback:
-https://github.com/mshojaei77/invoice-to-pay-agent
+https://github.com/ikrrispatel/bursar-control-room
 ```
 
 ## LinkedIn Launch
@@ -71,7 +59,7 @@ Most invoice AI demos stop at OCR.
 But AP teams do not lose most time extracting text.
 They lose it on missing POs, duplicate invoices, vendor mismatches, GL coding, approval chasing, payment holds, and audit reconstruction.
 
-So I built a small open-source Invoice-to-Pay Agent that models the actual AP workflow as a typed LangGraph graph.
+So I built Bursar Control Room: a Switch-connected, typed invoice-review workflow with a human decision gate.
 
 It handles:
 - parser routing
@@ -85,7 +73,7 @@ It handles:
 - eval scenarios
 
 Repo:
-https://github.com/mshojaei77/invoice-to-pay-agent
+https://github.com/ikrrispatel/bursar-control-room
 
 I am looking for feedback from finance automation builders, AP people, ERP consultants, and AI engineers.
 ```
