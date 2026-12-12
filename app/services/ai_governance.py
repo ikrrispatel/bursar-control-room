@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 APPROVED_AI_TOOLS = {
     "liteparse": {
         "tool_type": "document_parser",
@@ -59,7 +58,9 @@ def evaluate_ai_governance(
         },
         {
             "control": "human_oversight",
-            "status": "passed" if requires_human_approval or approval_route.get("route") == "auto_post" else "review",
+            "status": "passed"
+            if requires_human_approval or approval_route.get("route") == "auto_post"
+            else "review",
             "message": "Medium/high-risk cases require human review; clean low-risk runs may auto-post.",
         },
         {
@@ -69,13 +70,19 @@ def evaluate_ai_governance(
         },
         {
             "control": "low_confidence_review",
-            "status": "review" if min_confidence is not None and min_confidence < 0.7 else "passed",
+            "status": "review"
+            if min_confidence is not None and min_confidence < 0.7
+            else "passed",
             "message": "Low-confidence extraction should be reviewed before expanding automation scope.",
         },
     ]
 
     return {
-        "governance_status": "blocked" if unapproved_tools else "review" if any(item["status"] == "review" for item in guardrails) else "ready",
+        "governance_status": "blocked"
+        if unapproved_tools
+        else "review"
+        if any(item["status"] == "review" for item in guardrails)
+        else "ready",
         "adoption_stage": "stage_3_workflow_automation",
         "approved_tool_inventory": inventory,
         "unapproved_tools": unapproved_tools,

@@ -27,7 +27,7 @@ def test_extract_invoice_stub_uses_safe_defaults() -> None:
 
     assert invoice["invoice_number"] == "UNKNOWN"
     assert invoice["vendor_name"] == "UNKNOWN_VENDOR"
-    assert invoice["total"] == Decimal("0")
+    assert invoice["total"] == Decimal(0)
 
 
 def test_extract_text_rejects_all_file_types() -> None:
@@ -40,5 +40,5 @@ def test_extract_text_rejects_all_file_types() -> None:
 
 def test_parse_money() -> None:
     assert _parse_money("1,234.56") == Decimal("1234.56")
-    assert _parse_money("100") == Decimal("100")
+    assert _parse_money("100") == Decimal(100)
     assert _parse_money("0.99") == Decimal("0.99")

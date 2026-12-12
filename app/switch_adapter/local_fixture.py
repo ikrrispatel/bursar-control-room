@@ -9,7 +9,6 @@ from app.switch_adapter.models import (
     SwitchRoom,
 )
 
-
 COMMAND_RE = re.compile(
     r"^/?(?P<action>approve|reject|request_clarification|override)"
     r"\s+(?P<case_id>[A-Za-z0-9][A-Za-z0-9._:-]*)"
@@ -34,7 +33,9 @@ class LocalFixtureSwitchAdapter:
     def post_message(self, message: SwitchMessage) -> SwitchMessage:
         if message.room_id not in self._rooms:
             raise ValueError(f"unknown room: {message.room_id}")
-        if any(existing.message_id == message.message_id for existing in self._messages):
+        if any(
+            existing.message_id == message.message_id for existing in self._messages
+        ):
             raise ValueError(f"message already exists: {message.message_id}")
         self._messages.append(message)
         return message
@@ -48,7 +49,9 @@ class LocalFixtureSwitchAdapter:
             if message.room_id == room_id and message.case.case_id == case_id
         ]
 
-    def parse_human_command(self, command: str, actor_id: str, actor_type: str = "human") -> HumanCommand:
+    def parse_human_command(
+        self, command: str, actor_id: str, actor_type: str = "human"
+    ) -> HumanCommand:
         if actor_type != SenderType.HUMAN:
             raise PermissionError("agent commands cannot create human decisions")
         if not actor_id.strip():

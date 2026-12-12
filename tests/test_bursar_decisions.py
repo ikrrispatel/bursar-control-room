@@ -29,7 +29,11 @@ def make_case(status=CaseStatus.PENDING_REVIEW):
     ],
 )
 def test_valid_human_decisions_transition_and_audit(action, expected):
-    reason = "documented exception" if action in {DecisionAction.REJECT, DecisionAction.OVERRIDE} else None
+    reason = (
+        "documented exception"
+        if action in {DecisionAction.REJECT, DecisionAction.OVERRIDE}
+        else None
+    )
     updated, event = apply_human_decision(
         make_case(),
         HumanDecision(action=action, actor_id="finance-001", reason=reason),
@@ -61,7 +65,11 @@ def test_non_reviewer_cannot_make_human_decision():
     with pytest.raises(PermissionError, match="finance reviewer"):
         apply_human_decision(
             make_case(),
-            HumanDecision(action=DecisionAction.APPROVE, actor_id="requester-001", actor_role="requester"),
+            HumanDecision(
+                action=DecisionAction.APPROVE,
+                actor_id="requester-001",
+                actor_role="requester",
+            ),
         )
 
 
@@ -80,7 +88,8 @@ def test_ledger_requires_prior_human_approval_event():
 
 def test_agent_cannot_create_ledger_entry_after_approval():
     case, event = apply_human_decision(
-        make_case(), HumanDecision(action=DecisionAction.APPROVE, actor_id="finance-001")
+        make_case(),
+        HumanDecision(action=DecisionAction.APPROVE, actor_id="finance-001"),
     )
     with pytest.raises(PermissionError, match="agents cannot"):
         create_simulated_ledger_entry(case, [event], actor_type="agent")
@@ -88,7 +97,8 @@ def test_agent_cannot_create_ledger_entry_after_approval():
 
 def test_ledger_is_created_after_human_approval():
     case, event = apply_human_decision(
-        make_case(), HumanDecision(action=DecisionAction.APPROVE, actor_id="finance-001")
+        make_case(),
+        HumanDecision(action=DecisionAction.APPROVE, actor_id="finance-001"),
     )
     entry = create_simulated_ledger_entry(case, [event])
 
@@ -101,7 +111,11 @@ def test_ledger_is_created_after_human_approval():
 def test_ledger_is_created_after_human_override():
     case, event = apply_human_decision(
         make_case(),
-        HumanDecision(action=DecisionAction.OVERRIDE, actor_id="finance-001", reason="verified by phone"),
+        HumanDecision(
+            action=DecisionAction.OVERRIDE,
+            actor_id="finance-001",
+            reason="verified by phone",
+        ),
     )
     entry = create_simulated_ledger_entry(case, [event])
 

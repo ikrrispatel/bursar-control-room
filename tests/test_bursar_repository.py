@@ -16,7 +16,10 @@ def test_schema_initializes_and_persists_across_instances(tmp_path: Path):
 
     restored = LocalBursarWorkflowCoordinator(repository=BursarRepository(path))
     assert restored.cases[result.case.case_id].status == result.case.status
-    assert restored.repository.get_passport(result.case.case_id).case_id == result.case.case_id
+    assert (
+        restored.repository.get_passport(result.case.case_id).case_id
+        == result.case.case_id
+    )
     assert len(restored.messages[result.case.case_id]) >= 7
 
 
@@ -27,12 +30,22 @@ def test_messages_evidence_timeline_and_case_isolation(tmp_path: Path):
     first, _ = coordinator.run_scenario(scenarios[0])
     second, _ = coordinator.run_scenario(scenarios[1])
 
-    assert all(message.case.case_id == first.case.case_id for message in repository.list_messages(first.case.case_id))
-    assert all(event.case_id == first.case.case_id for event in repository.list_timeline(first.case.case_id))
+    assert all(
+        message.case.case_id == first.case.case_id
+        for message in repository.list_messages(first.case.case_id)
+    )
+    assert all(
+        event.case_id == first.case.case_id
+        for event in repository.list_timeline(first.case.case_id)
+    )
     assert repository.list_messages(first.case.case_id, second.case.room_id) == []
     passport = repository.get_passport(first.case.case_id)
-    assert passport and all(ref.case_id == first.case.case_id for ref in passport.evidence_references)
-    sequences = [event.sequence for event in repository.list_timeline(first.case.case_id)]
+    assert passport and all(
+        ref.case_id == first.case.case_id for ref in passport.evidence_references
+    )
+    sequences = [
+        event.sequence for event in repository.list_timeline(first.case.case_id)
+    ]
     assert sequences == sorted(sequences)
 
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 
@@ -29,17 +29,25 @@ def post_invoice_to_erp_mock(
     if duplicate_result.get("duplicate_status") == "confirmed_duplicate":
         return {"status": "rejected", "rejection_reason": "duplicate_invoice"}
 
-    if "total_mismatch" in match_result.get("mismatch_reasons", []):
-        if not approval or approval.get("status") not in {"human_approved", "approved"}:
-            return {"status": "rejected", "rejection_reason": "total_mismatch_requires_approval"}
+    if "total_mismatch" in match_result.get("mismatch_reasons", []) and (
+        not approval or approval.get("status") not in {"human_approved", "approved"}
+    ):
+        return {
+            "status": "rejected",
+            "rejection_reason": "total_mismatch_requires_approval",
+        }
 
-    if risk_level == "high":
-        if not approval or approval.get("status") not in {"human_approved", "approved"}:
-            return {"status": "rejected", "rejection_reason": "high_risk_requires_approval"}
+    if risk_level == "high" and (
+        not approval or approval.get("status") not in {"human_approved", "approved"}
+    ):
+        return {
+            "status": "rejected",
+            "rejection_reason": "high_risk_requires_approval",
+        }
 
     return {
         "status": "posted",
         "erp_post_id": f"ERP-{uuid4()}",
-        "posted_at": datetime.now(timezone.utc).isoformat(),
+        "posted_at": datetime.now(UTC).isoformat(),
         "rejection_reason": None,
     }

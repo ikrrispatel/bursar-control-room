@@ -22,7 +22,9 @@ def build_finance_agent_plan(
         },
         {
             "agent": "banking_agent",
-            "mode": "payment_hold" if payment_plan.get("payment_status") == "blocked" else "payment_schedule_assist",
+            "mode": "payment_hold"
+            if payment_plan.get("payment_status") == "blocked"
+            else "payment_schedule_assist",
             "responsibility": "Payment timing, cashflow bucket, and payment status sync.",
         },
         {
@@ -32,7 +34,9 @@ def build_finance_agent_plan(
         },
         {
             "agent": "accountant_collaboration_agent",
-            "mode": "enabled" if multi_company_result.get("accountant_collaboration_enabled") else "connector_only",
+            "mode": "enabled"
+            if multi_company_result.get("accountant_collaboration_enabled")
+            else "connector_only",
             "responsibility": "Prepare review pack for accountants or external finance specialists.",
         },
         {

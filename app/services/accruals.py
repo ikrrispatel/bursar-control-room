@@ -22,7 +22,9 @@ def build_accrual_close_plan(
     else:
         close_action = "controller_review"
 
-    confidence = 0.88 if has_receipt_evidence and coding_ready and not exceptions_open else 0.62
+    confidence = (
+        0.88 if has_receipt_evidence and coding_ready and not exceptions_open else 0.62
+    )
 
     return {
         "accrual_status": "ready" if confidence >= 0.8 else "review_required",
@@ -38,5 +40,6 @@ def build_accrual_close_plan(
                 for document in uploaded_documents
             ],
         },
-        "audit_ready": has_receipt_evidence and bool(gl_coding_result.get("gl_account")),
+        "audit_ready": has_receipt_evidence
+        and bool(gl_coding_result.get("gl_account")),
     }

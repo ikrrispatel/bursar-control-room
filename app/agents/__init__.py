@@ -9,11 +9,11 @@ from app.agents.models import (
 )
 from app.agents.providers import (
     AgentProvider,
-    FixtureAgentProvider,
-    ModelAgentProvider,
     AgentProviderError,
     AgentTimeoutError,
+    FixtureAgentProvider,
     InvalidAgentOutputError,
+    ModelAgentProvider,
 )
 
 __all__ = [

@@ -15,6 +15,18 @@
 
 ## What it does
 
+### V2 engineering boundary
+
+The V2 work adds a deterministic extraction result with field evidence and
+human-review uncertainty, a Decimal-based financial validation kernel, a
+SQLite durable transition/idempotency kernel, a local accounting contract, and
+tamper-detection primitives. These are reproducible local capabilities. The
+local accounting sandbox is not an external ERP, synthetic benchmarks are not
+production capacity claims, and the repository does not access university
+financial systems. See [the claim ledger](docs/CLAIM_LEDGER.md),
+[architecture](docs/V2_ARCHITECTURE.md), and [threat model](docs/THREAT_MODEL.md)
+for current evidence and limitations.
+
 Bursar turns invoice review into a visible team-room workflow: a requester posts
 synthetic intake in the Switch-connected **Bursar Control Room**, the named
 `bursar-reviewer` teammate contributes five typed checks, and an authorized

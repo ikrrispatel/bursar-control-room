@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -16,7 +16,7 @@ class TimelineEvent(BaseModel):
     event_type: str = Field(min_length=1)
     actor_id: str = Field(min_length=1)
     payload: dict[str, Any] = Field(default_factory=dict)
-    occurred_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    occurred_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class CaseTimelineService:
@@ -25,7 +25,13 @@ class CaseTimelineService:
     def __init__(self) -> None:
         self._events: list[TimelineEvent] = []
 
-    def append(self, case_id: str, event_type: str, actor_id: str, payload: dict[str, Any] | None = None) -> TimelineEvent:
+    def append(
+        self,
+        case_id: str,
+        event_type: str,
+        actor_id: str,
+        payload: dict[str, Any] | None = None,
+    ) -> TimelineEvent:
         event = TimelineEvent(
             sequence=len(self._events) + 1,
             event_id=str(uuid4()),
@@ -41,4 +47,6 @@ class CaseTimelineService:
         return [event for event in self._events if event.case_id == case_id]
 
     def restore(self, events: list[TimelineEvent]) -> None:
-        self._events = sorted(events, key=lambda event: (event.sequence, event.event_id))
+        self._events = sorted(
+            events, key=lambda event: (event.sequence, event.event_id)
+        )

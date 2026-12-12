@@ -1,0 +1,3 @@
+[allowlist]
+description = "Local virtual environment is generated, ignored, and outside repository source."
+paths = ['''\.venv/.*''']

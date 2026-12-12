@@ -10,10 +10,15 @@ def plan_payment(
     invoice: dict | None = None,
 ) -> dict:
     today = date.today()
-    due_date = _parse_date((invoice or {}).get("due_date")) or today + timedelta(days=30)
+    due_date = _parse_date((invoice or {}).get("due_date")) or today + timedelta(
+        days=30
+    )
     discount_date = today + timedelta(days=10)
 
-    if risk_level in {"medium", "high"} or exception_result.get("exception_status") == "open":
+    if (
+        risk_level in {"medium", "high"}
+        or exception_result.get("exception_status") == "open"
+    ):
         recommendation = "hold_for_exception_resolution"
         target_payment_date = None
         cashflow_bucket = "blocked"

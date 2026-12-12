@@ -25,7 +25,11 @@ def test_accrual_plan_prepares_audit_ready_close_output() -> None:
             {"document_type": "delivery_note", "filename": "receipt.pdf"},
         ],
         exception_result={"exception_status": "clear"},
-        gl_coding_result={"coding_status": "suggested", "gl_account": "5400", "cost_center": "ops"},
+        gl_coding_result={
+            "coding_status": "suggested",
+            "gl_account": "5400",
+            "cost_center": "ops",
+        },
         payment_plan={"cashflow_bucket": "next_10_days"},
     )
 
@@ -97,5 +101,11 @@ def test_graph_includes_enterprise_finance_ops_outputs() -> None:
     assert "spend_intelligence" in result
     assert "billing_revenue_plan" in result
     assert "einvoicing_compliance_plan" in result
-    agent_modes = {agent["agent"]: agent["mode"] for agent in result["finance_agent_plan"]["agents"]}
-    assert agent_modes["debtor_management_agent"] == result["order_to_cash_plan"]["service_mode"]
+    agent_modes = {
+        agent["agent"]: agent["mode"]
+        for agent in result["finance_agent_plan"]["agents"]
+    }
+    assert (
+        agent_modes["debtor_management_agent"]
+        == result["order_to_cash_plan"]["service_mode"]
+    )

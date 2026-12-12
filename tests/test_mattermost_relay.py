@@ -6,25 +6,34 @@ import pytest
 
 from app.agents import FixtureAgentProvider
 from app.bursar.workflow import LocalBursarWorkflowCoordinator
-from app.switch_adapter.boundary import LiveMattermostBursarBoundary
 from app.switch_adapter.agent_config import SwitchAgentConfiguration
+from app.switch_adapter.boundary import LiveMattermostBursarBoundary
 from app.switch_adapter.config import MattermostRelayConfiguration, SwitchConfiguration
 from app.switch_adapter.env import load_env_file
 from app.switch_adapter.http import MattermostSwitchAdapter, SwitchUnauthorizedError
 from app.switch_adapter.mattermost_relay import MattermostBursarRelay
-
 
 ROOM = "bursar-channel"
 
 
 def make_relay(posts: list[dict], sent: list[dict]) -> MattermostBursarRelay:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.method == "GET" and request.url.path.endswith(f"/channels/{ROOM}/posts"):
-            return httpx.Response(200, json={"order": [post["id"] for post in posts], "posts": {post["id"]: post for post in posts}})
+        if request.method == "GET" and request.url.path.endswith(
+            f"/channels/{ROOM}/posts"
+        ):
+            return httpx.Response(
+                200,
+                json={
+                    "order": [post["id"] for post in posts],
+                    "posts": {post["id"]: post for post in posts},
+                },
+            )
         if request.method == "POST" and request.url.path == "/api/v4/posts":
             body = json.loads(request.content)
             sent.append(body)
-            return httpx.Response(201, json={"id": f"out-{len(sent)}", "channel_id": body["channel_id"]})
+            return httpx.Response(
+                201, json={"id": f"out-{len(sent)}", "channel_id": body["channel_id"]}
+            )
         raise AssertionError(f"unexpected request {request.method} {request.url}")
 
     configuration = SwitchConfiguration(
@@ -34,11 +43,15 @@ def make_relay(posts: list[dict], sent: list[dict]) -> MattermostBursarRelay:
         channel_id=ROOM,
         agent_user_id="switch-agent-user",
     )
-    adapter = MattermostSwitchAdapter(configuration, httpx.Client(transport=httpx.MockTransport(handler)))
+    adapter = MattermostSwitchAdapter(
+        configuration, httpx.Client(transport=httpx.MockTransport(handler))
+    )
     boundary = LiveMattermostBursarBoundary(
         adapter,
         ROOM,
-        coordinator=LocalBursarWorkflowCoordinator(adapter, agent_provider=FixtureAgentProvider()),
+        coordinator=LocalBursarWorkflowCoordinator(
+            adapter, agent_provider=FixtureAgentProvider()
+        ),
     )
     return MattermostBursarRelay(adapter, boundary)
 
@@ -63,21 +76,47 @@ def test_clean_invoice_relay_routes_intake_approve_and_ledger():
     assert initial and initial.case.case_id == "relay-clean"
     assert initial.case.status.value == "pending_review"
     assert initial.ledger_entry is None
-    assert any(item["props"]["bursar_protocol"]["message"]["message_type"] == "human_decision_request" for item in sent)
+    assert any(
+        item["props"]["bursar_protocol"]["message"]["message_type"]
+        == "human_decision_request"
+        for item in sent
+    )
     assert any("Human decision required" in item["message"] for item in sent)
 
-    posts.append({"id": "human-approve", "channel_id": ROOM, "user_id": "finance-reviewer", "message": "approve relay-clean"})
+    posts.append(
+        {
+            "id": "human-approve",
+            "channel_id": ROOM,
+            "user_id": "finance-reviewer",
+            "message": "approve relay-clean",
+        }
+    )
     final = relay.poll_once()
     assert final and final.case.status.value == "approved"
     assert final.ledger_entry is not None
-    assert any(item["props"]["bursar_protocol"]["message"]["message_type"] == "human_decision_recorded" for item in sent)
-    assert any(item["props"]["bursar_protocol"]["message"]["message_type"] == "ledger_result" for item in sent)
+    assert any(
+        item["props"]["bursar_protocol"]["message"]["message_type"]
+        == "human_decision_recorded"
+        for item in sent
+    )
+    assert any(
+        item["props"]["bursar_protocol"]["message"]["message_type"] == "ledger_result"
+        for item in sent
+    )
     assert any(event.event_type == "human_decision" for event in final.audit_events)
-    assert any(event.event_type == "ledger_created" for event in relay.boundary.coordinator.timeline_for_case("relay-clean"))
+    assert any(
+        event.event_type == "ledger_created"
+        for event in relay.boundary.coordinator.timeline_for_case("relay-clean")
+    )
 
 
 def approval_post(case_id: str = "relay-clean", post_id: str = "human-approve") -> dict:
-    return {"id": post_id, "channel_id": ROOM, "user_id": "finance-reviewer", "message": f"approve {case_id}"}
+    return {
+        "id": post_id,
+        "channel_id": ROOM,
+        "user_id": "finance-reviewer",
+        "message": f"approve {case_id}",
+    }
 
 
 def test_historical_intake_and_approval_are_not_interpreted_after_startup():
@@ -135,12 +174,48 @@ def test_relay_rejects_wrong_room_missing_actor_and_agent_posts():
     sent: list[dict] = []
     relay = make_relay([], sent)
     with pytest.raises(ValueError, match="different configured room"):
-        relay.process_post({"id": "wrong", "channel_id": "other", "user_id": "human", "message": "approve relay-clean"})
+        relay.process_post(
+            {
+                "id": "wrong",
+                "channel_id": "other",
+                "user_id": "human",
+                "message": "approve relay-clean",
+            }
+        )
     with pytest.raises(ValueError, match="missing caller identity"):
-        relay.process_post({"id": "missing", "channel_id": ROOM, "user_id": "", "message": "approve relay-clean"})
-    assert relay.process_post({"id": "agent", "channel_id": ROOM, "user_id": "switch-agent-user", "message": "approve relay-clean"}) is None
-    typed_agent = json.dumps({"schema": "bursar.switch.message.v1", "message": {"sender_type": "agent"}})
-    assert relay.process_post({"id": "agent-envelope", "channel_id": ROOM, "user_id": "other-agent", "message": typed_agent}) is None
+        relay.process_post(
+            {
+                "id": "missing",
+                "channel_id": ROOM,
+                "user_id": "",
+                "message": "approve relay-clean",
+            }
+        )
+    assert (
+        relay.process_post(
+            {
+                "id": "agent",
+                "channel_id": ROOM,
+                "user_id": "switch-agent-user",
+                "message": "approve relay-clean",
+            }
+        )
+        is None
+    )
+    typed_agent = json.dumps(
+        {"schema": "bursar.switch.message.v1", "message": {"sender_type": "agent"}}
+    )
+    assert (
+        relay.process_post(
+            {
+                "id": "agent-envelope",
+                "channel_id": ROOM,
+                "user_id": "other-agent",
+                "message": typed_agent,
+            }
+        )
+        is None
+    )
 
 
 def test_relay_rejects_reasonless_reject_and_duplicate_posts():
@@ -149,7 +224,14 @@ def test_relay_rejects_reasonless_reject_and_duplicate_posts():
     relay.poll_once()
     assert relay.process_post(intake_post()) is None
     with pytest.raises(ValueError, match="reject requires a reason"):
-        relay.process_post({"id": "human-reject", "channel_id": ROOM, "user_id": "finance-reviewer", "message": "reject relay-clean"})
+        relay.process_post(
+            {
+                "id": "human-reject",
+                "channel_id": ROOM,
+                "user_id": "finance-reviewer",
+                "message": "reject relay-clean",
+            }
+        )
 
 
 def test_relay_requires_configured_finance_reviewer_in_production_mode(monkeypatch):
@@ -237,22 +319,43 @@ def test_mattermost_token_auth_takes_precedence_over_password_fallback(monkeypat
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == f"/api/v4/channels/{ROOM}"
         assert request.headers.get("authorization") == "Bearer bearer-token"
-        return httpx.Response(200, json={"id": ROOM, "team_id": "team-1", "display_name": "Bursar"})
+        return httpx.Response(
+            200, json={"id": ROOM, "team_id": "team-1", "display_name": "Bursar"}
+        )
 
-    MattermostSwitchAdapter(configuration, httpx.Client(transport=httpx.MockTransport(handler))).create_room("ignored")
+    MattermostSwitchAdapter(
+        configuration, httpx.Client(transport=httpx.MockTransport(handler))
+    ).create_room("ignored")
 
 
-def test_switch_agent_configuration_remains_separate_and_requires_agent_credentials(monkeypatch):
-    for name in ("SWITCH_AGENT_BASE_URL", "SWITCH_AGENT_ID", "SWITCH_AGENT_API_KEY", "SWITCH_ROOM_ID"):
+def test_switch_agent_configuration_remains_separate_and_requires_agent_credentials(
+    monkeypatch,
+):
+    for name in (
+        "SWITCH_AGENT_BASE_URL",
+        "SWITCH_AGENT_ID",
+        "SWITCH_AGENT_API_KEY",
+        "SWITCH_ROOM_ID",
+    ):
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(ValueError, match="missing Switch agent configuration"):
         SwitchAgentConfiguration.from_env()
 
 
-def test_missing_mattermost_relay_configuration_names_only_required_variables(monkeypatch):
-    for name in ("SWITCH_BASE_URL", "SWITCH_TOKEN", "SWITCH_CHANNEL_ID", "SWITCH_CHANNEL_NAME", "SWITCH_TEAM_ID"):
+def test_missing_mattermost_relay_configuration_names_only_required_variables(
+    monkeypatch,
+):
+    for name in (
+        "SWITCH_BASE_URL",
+        "SWITCH_TOKEN",
+        "SWITCH_CHANNEL_ID",
+        "SWITCH_CHANNEL_NAME",
+        "SWITCH_TEAM_ID",
+    ):
         monkeypatch.delenv(name, raising=False)
-    with pytest.raises(ValueError, match="missing Mattermost relay configuration: SWITCH_BASE_URL"):
+    with pytest.raises(
+        ValueError, match="missing Mattermost relay configuration: SWITCH_BASE_URL"
+    ):
         MattermostRelayConfiguration.from_env()
 
 
@@ -275,7 +378,9 @@ def test_missing_relay_credentials_names_only_environment_variables(monkeypatch)
     for name in ("SWITCH_TOKEN", "SWITCH_USERNAME", "SWITCH_PASSWORD"):
         monkeypatch.delenv(name, raising=False)
 
-    with pytest.raises(ValueError, match="missing Mattermost relay credentials") as error:
+    with pytest.raises(
+        ValueError, match="missing Mattermost relay credentials"
+    ) as error:
         MattermostRelayConfiguration.from_env()
     assert "SWITCH_TOKEN" in str(error.value)
     assert "SWITCH_USERNAME" in str(error.value)
@@ -295,14 +400,20 @@ def test_failed_password_login_redacts_credentials():
         assert request.url.path == "/api/v4/users/login"
         return httpx.Response(401, json={"message": "super-secret-password"})
 
-    adapter = MattermostSwitchAdapter(configuration, httpx.Client(transport=httpx.MockTransport(handler)), max_retries=0)
+    adapter = MattermostSwitchAdapter(
+        configuration,
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        max_retries=0,
+    )
     with pytest.raises(SwitchUnauthorizedError) as error:
         adapter.create_room("ignored")
     assert "super-secret-password" not in str(error.value)
     assert "user" not in str(error.value)
 
 
-def test_project_env_loader_reads_ignored_env_without_overriding_process(monkeypatch, tmp_path):
+def test_project_env_loader_reads_ignored_env_without_overriding_process(
+    monkeypatch, tmp_path
+):
     env_file = tmp_path / ".env"
     env_file.write_text(
         "SWITCH_BASE_URL=http://from-env-file\nSWITCH_TOKEN='file-token'\nSWITCH_CHANNEL_ID=channel-from-file\n",

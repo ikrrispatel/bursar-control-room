@@ -1,7 +1,7 @@
+import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
-import sys
 
 from app.schemas.parsed_document import ParsedDocument
 from app.services.parser import DoclingAdapter, LiteParseAdapter
@@ -65,17 +65,19 @@ def test_docling_adapter_returns_parsed_document(tmp_path: Path) -> None:
     document_converter.DocumentConverter = object
     document_converter.PdfFormatOption = lambda **kwargs: kwargs
 
-    with patch.dict(
-        sys.modules,
-        {
-            "docling.datamodel.base_models": base_models,
-            "docling.datamodel.pipeline_options": pipeline_options,
-            "docling.document_converter": document_converter,
-        },
+    with (
+        patch.dict(
+            sys.modules,
+            {
+                "docling.datamodel.base_models": base_models,
+                "docling.datamodel.pipeline_options": pipeline_options,
+                "docling.document_converter": document_converter,
+            },
+        ),
+        patch.object(document_converter, "DocumentConverter") as converter,
     ):
-        with patch.object(document_converter, "DocumentConverter") as converter:
-            converter.return_value.convert.return_value = FakeDoclingResult()
-            result = DoclingAdapter().parse(SAMPLE_SCAN, document_type="invoice")
+        converter.return_value.convert.return_value = FakeDoclingResult()
+        result = DoclingAdapter().parse(SAMPLE_SCAN, document_type="invoice")
 
     assert isinstance(result, ParsedDocument)
     assert result.parser_name == "docling"
@@ -87,6 +89,7 @@ def test_docling_adapter_returns_parsed_document(tmp_path: Path) -> None:
 
 def test_raw_artifact_is_written(tmp_path: Path) -> None:
     from app.services.parser import _write_raw_artifact
+
     path = _write_raw_artifact("testparser", {"key": "value"})
     assert path.exists()
     assert path.suffix == ".json"

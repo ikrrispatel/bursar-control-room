@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.bursar.models import AgentFinding, AuditEvent, BursarCase, HumanDecision, SimulatedLedgerEntry
+from app.bursar.models import (
+    AgentFinding,
+    BursarCase,
+    HumanDecision,
+    SimulatedLedgerEntry,
+)
 from app.bursar.passport import EvidencePassport
 from app.bursar.timeline import TimelineEvent
 from app.bursar.workflow import LocalBursarWorkflowCoordinator
-
 
 STATUS_LABELS = {
     "pending_review": "Ready",
@@ -84,7 +88,9 @@ class BursarInspectionService:
         self.coordinator = coordinator
 
     def list_cases(self) -> CaseListResponse:
-        cases = sorted(self.coordinator.cases.values(), key=lambda case: case.created_at)
+        cases = sorted(
+            self.coordinator.cases.values(), key=lambda case: case.created_at
+        )
         return CaseListResponse(cases=[self._summary(case) for case in cases])
 
     def case_detail(self, case_id: str) -> CaseDetail:

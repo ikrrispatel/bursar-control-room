@@ -19,6 +19,6 @@ class PurchaseOrder(StrictBaseModel):
     currency: Currency
     line_items: list[LineItem] = Field(min_length=1)
 
-    subtotal: Decimal = Field(gt=Decimal("0"))
-    tax_amount: Decimal = Field(ge=Decimal("0"))
-    total_amount: Decimal = Field(gt=Decimal("0"))
+    subtotal: Decimal = Field(gt=Decimal(0))
+    tax_amount: Decimal = Field(ge=Decimal(0))
+    total_amount: Decimal = Field(gt=Decimal(0))

@@ -1,20 +1,20 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from langgraph.types import interrupt
 
 from app.graph.state import APGraphState
-from app.services.ap_agent_orchestration import build_ap_agent_orchestration
-from app.services.ap_visibility import build_realtime_ap_visibility
-from app.services.ai_costs import estimate_ai_cost_snapshot
-from app.services.ai_governance import evaluate_ai_governance
 from app.services.accounting_platforms import build_accounting_platform_profile
 from app.services.accruals import build_accrual_close_plan
-from app.services.audit import AUDIT_PATH, write_audit_event
+from app.services.ai_costs import estimate_ai_cost_snapshot
+from app.services.ai_governance import evaluate_ai_governance
+from app.services.ap_agent_orchestration import build_ap_agent_orchestration
+from app.services.ap_visibility import build_realtime_ap_visibility
 from app.services.approval_routing import route_approval
+from app.services.audit import AUDIT_PATH, write_audit_event
 from app.services.automation_readiness import assess_automation_readiness
 from app.services.billing_revenue import build_billing_revenue_plan
 from app.services.compliance import evaluate_compliance
@@ -47,7 +47,7 @@ def save_uploads(state: APGraphState) -> dict[str, Any]:
             {
                 "node": "save_uploads",
                 "message": "Uploads registered",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
         ]
     }
@@ -67,7 +67,7 @@ def parse_documents_fast_with_liteparse(state: APGraphState) -> dict[str, Any]:
                 document_type=document.get("document_type", "unknown"),
             )
             parsed_documents.append(parsed.model_dump(mode="json"))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - parser adapters expose heterogeneous provider errors
             warnings.append(
                 {
                     "document": document,
@@ -629,7 +629,8 @@ def approval_gate(state: APGraphState) -> dict[str, Any]:
             "risk_reasons": state.get("risk_reasons", []),
         },
         decision={"requires_human_approval": True},
-        errors=state.get("validation_errors", []) + state.get("business_rule_errors", []),
+        errors=state.get("validation_errors", [])
+        + state.get("business_rule_errors", []),
     )
 
     approval = interrupt(
@@ -689,8 +690,10 @@ def post_to_erp_mock(state: APGraphState) -> dict[str, Any]:
         "erp_result": {
             "status": "posted",
             "erp_post_id": f"ERP-{state['run_id']}",
-            "posted_at": datetime.now(timezone.utc).isoformat(),
-            "sync_status": (state.get("erp_sync_plan") or {}).get("sync_status", "ready"),
+            "posted_at": datetime.now(UTC).isoformat(),
+            "sync_status": (state.get("erp_sync_plan") or {}).get(
+                "sync_status", "ready"
+            ),
         }
     }
 
@@ -766,7 +769,8 @@ def write_audit_log(state: APGraphState) -> dict[str, Any]:
             "approval": state.get("approval"),
         },
         parser_or_model_name=str(state.get("parser_name") or "liteparse").lower(),
-        errors=state.get("validation_errors", []) + state.get("business_rule_errors", []),
+        errors=state.get("validation_errors", [])
+        + state.get("business_rule_errors", []),
     )
     return {"audit_events": [event]}
 

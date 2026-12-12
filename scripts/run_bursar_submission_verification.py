@@ -14,7 +14,7 @@ def main() -> int:
     scenarios = {fixture.name: fixture for fixture in load_scenarios()}
     results = {}
     for name, fixture in scenarios.items():
-        result, evaluation = coordinator.run_scenario(fixture)
+        result, _evaluation = coordinator.run_scenario(fixture)
         passport = result.evidence_passport
         timeline = coordinator.timeline_for_case(fixture.case_id)
         assert passport.case_id == fixture.case_id and passport.evidence_references
@@ -29,14 +29,21 @@ def main() -> int:
     assert results["duplicate_invoice"].ledger_entry is None
     assert results["missing_evidence"].case.status.value == "clarification_requested"
     assert results["missing_evidence"].ledger_entry is None
-    assert results["conflicting_evidence"].case.status.value == "clarification_requested"
+    assert (
+        results["conflicting_evidence"].case.status.value == "clarification_requested"
+    )
     assert results["conflicting_evidence"].ledger_entry is None
     override = results["human_override"]
     assert override.case.status.value == "approved_with_exception"
-    assert override.evidence_passport.human_decision and override.evidence_passport.human_decision.reason
+    assert (
+        override.evidence_passport.human_decision
+        and override.evidence_passport.human_decision.reason
+    )
     assert override.ledger_entry is not None
     print("BURSAR SUBMISSION VERIFICATION PASSED")
-    print("clean approval, duplicate block, evidence clarification, conflict escalation, reasoned override, passport, timeline, and ledger gates verified")
+    print(
+        "clean approval, duplicate block, evidence clarification, conflict escalation, reasoned override, passport, timeline, and ledger gates verified"
+    )
     return 0
 
 

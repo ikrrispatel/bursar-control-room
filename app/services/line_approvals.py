@@ -24,7 +24,9 @@ def build_line_approval_plan(
     approver_chain = _build_approver_chain(route, dimensions)
 
     return {
-        "line_approval_status": "ready" if gl_account and cost_center else "needs_dimension_review",
+        "line_approval_status": "ready"
+        if gl_account and cost_center
+        else "needs_dimension_review",
         "routing_basis": "gl_account_cost_center_location",
         "supports_multiple_same_level_approvers": True,
         "supports_line_edits_before_final_approval": True,
@@ -38,7 +40,13 @@ def build_line_approval_plan(
             "show_next_approvers": True,
         },
         "edit_policy": {
-            "editable_fields": ["gl_account", "cost_center", "location", "department", "line_split"],
+            "editable_fields": [
+                "gl_account",
+                "cost_center",
+                "location",
+                "department",
+                "line_split",
+            ],
             "sync_edits_to_erp_draft": True,
             "requires_reapproval_on_dimension_change": True,
         },
@@ -46,13 +54,34 @@ def build_line_approval_plan(
 
 
 def _build_approver_chain(route: str, dimensions: dict) -> list[dict]:
-    first_role = "asset_owner" if dimensions.get("cost_center") in {"operations", "engineering"} else "requester"
+    first_role = (
+        "asset_owner"
+        if dimensions.get("cost_center") in {"operations", "engineering"}
+        else "requester"
+    )
     chain = [
-        {"step": 1, "role": first_role, "status": "pending", "same_level_group": "business_owner"},
-        {"step": 2, "role": "cost_center_owner", "status": "queued", "same_level_group": "business_owner"},
+        {
+            "step": 1,
+            "role": first_role,
+            "status": "pending",
+            "same_level_group": "business_owner",
+        },
+        {
+            "step": 2,
+            "role": "cost_center_owner",
+            "status": "queued",
+            "same_level_group": "business_owner",
+        },
     ]
     if route != "auto_post":
-        chain.append({"step": 3, "role": "finance_controller", "status": "queued", "same_level_group": "finance"})
+        chain.append(
+            {
+                "step": 3,
+                "role": "finance_controller",
+                "status": "queued",
+                "same_level_group": "finance",
+            }
+        )
     return chain
 
 

@@ -7,7 +7,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from langgraph.types import Command
 
-from app.graph.workflow import build_graph
+from app.api.security import APIPrincipal, require_api_auth, require_finance_reviewer
 from app.bursar.inspection import (
     BursarInspectionService,
     CaseDetail,
@@ -18,11 +18,14 @@ from app.bursar.inspection import (
     LedgerResponse,
     TimelineResponse,
 )
-from app.bursar.workflow import LocalBursarWorkflowCoordinator
 from app.bursar.repository import BursarRepository
+from app.bursar.workflow import LocalBursarWorkflowCoordinator
+from app.graph.workflow import build_graph
 from app.switch_adapter import SwitchMessage
-from app.switch_adapter.boundary import LiveMattermostBursarBoundary, SwitchCommandRequest
-from app.api.security import APIPrincipal, require_api_auth, require_finance_reviewer
+from app.switch_adapter.boundary import (
+    LiveMattermostBursarBoundary,
+    SwitchCommandRequest,
+)
 
 public_router = APIRouter()
 router = APIRouter(dependencies=[Depends(require_api_auth)])
@@ -31,7 +34,9 @@ MAX_UPLOAD_FILES = 5
 MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024
 ALLOWED_UPLOAD_TYPES = {
     ".pdf": {"application/pdf"},
-    ".docx": {"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
+    ".docx": {
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
     ".xlsx": {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
     ".xls": {"application/vnd.ms-excel"},
 }
@@ -64,7 +69,9 @@ def get_bursar_case(case_id: str) -> CaseDetail:
 @router.get("/bursar/cases/{case_id}/passport", response_model=EvidencePassportResponse)
 def get_bursar_passport(case_id: str) -> EvidencePassportResponse:
     try:
-        return EvidencePassportResponse(passport=_inspection().evidence_passport(case_id))
+        return EvidencePassportResponse(
+            passport=_inspection().evidence_passport(case_id)
+        )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Bursar case not found") from exc
 
@@ -113,9 +120,14 @@ def receive_switch_message(message: SwitchMessage) -> dict:
 
 
 @router.post("/switch/commands")
-def receive_switch_command(request: SwitchCommandRequest, principal: APIPrincipal = Depends(require_finance_reviewer)) -> dict:
+def receive_switch_command(
+    request: SwitchCommandRequest,
+    principal: APIPrincipal = Depends(require_finance_reviewer),  # noqa: B008
+) -> dict:
     # The request actor is untrusted; identity comes from the authenticated principal.
-    request = request.model_copy(update={"actor_id": principal.actor_id, "actor_type": "human"})
+    request = request.model_copy(
+        update={"actor_id": principal.actor_id, "actor_type": "human"}
+    )
     try:
         result = _live_boundary().receive_command(request)
     except PermissionError as exc:
@@ -126,9 +138,11 @@ def receive_switch_command(request: SwitchCommandRequest, principal: APIPrincipa
 
 
 @router.post("/runs")
-async def create_run(files: list[UploadFile] = File(...)) -> dict:
+async def create_run(files: list[UploadFile] = File(...)) -> dict:  # noqa: B008
     if not files or len(files) > MAX_UPLOAD_FILES:
-        raise HTTPException(status_code=400, detail=f"upload must contain 1 to {MAX_UPLOAD_FILES} files")
+        raise HTTPException(
+            status_code=400, detail=f"upload must contain 1 to {MAX_UPLOAD_FILES} files"
+        )
     run_id = str(uuid4())
     upload_dir = Path("data/uploads") / run_id
     upload_dir.mkdir(parents=True, exist_ok=True)
@@ -138,9 +152,17 @@ async def create_run(files: list[UploadFile] = File(...)) -> dict:
         for index, file in enumerate(files):
             original_name = Path(file.filename or "").name
             suffix = Path(original_name).suffix.lower()
-            if not original_name or Path(file.filename or "").is_absolute() or original_name != file.filename or suffix not in ALLOWED_UPLOAD_TYPES:
+            if (
+                not original_name
+                or Path(file.filename or "").is_absolute()
+                or original_name != file.filename
+                or suffix not in ALLOWED_UPLOAD_TYPES
+            ):
                 raise HTTPException(status_code=415, detail="unsupported upload type")
-            if file.content_type and file.content_type not in ALLOWED_UPLOAD_TYPES[suffix]:
+            if (
+                file.content_type
+                and file.content_type not in ALLOWED_UPLOAD_TYPES[suffix]
+            ):
                 raise HTTPException(status_code=415, detail="unsupported upload type")
             safe_name = f"document-{index:03d}-{uuid4().hex}{suffix}"
             path = upload_dir / safe_name
@@ -149,9 +171,17 @@ async def create_run(files: list[UploadFile] = File(...)) -> dict:
                 while chunk := await file.read(1024 * 1024):
                     size += len(chunk)
                     if size > MAX_UPLOAD_FILE_BYTES:
-                        raise HTTPException(status_code=413, detail="uploaded file is too large")
+                        raise HTTPException(
+                            status_code=413, detail="uploaded file is too large"
+                        )
                     destination.write(chunk)
-            uploaded_documents.append({"path": str(path), "filename": original_name, "document_type": "unknown"})
+            uploaded_documents.append(
+                {
+                    "path": str(path),
+                    "filename": original_name,
+                    "document_type": "unknown",
+                }
+            )
 
         graph = build_graph()
         result = graph.invoke(
@@ -163,7 +193,9 @@ async def create_run(files: list[UploadFile] = File(...)) -> dict:
         raise
     except Exception as exc:
         shutil.rmtree(upload_dir, ignore_errors=True)
-        raise HTTPException(status_code=422, detail="document processing failed") from exc
+        raise HTTPException(
+            status_code=422, detail="document processing failed"
+        ) from exc
     finally:
         for file in files:
             await file.close()
@@ -187,7 +219,9 @@ def get_run(run_id: str) -> dict:
 
 
 @router.post("/runs/{run_id}/approve")
-def approve_run(run_id: str, principal: APIPrincipal = Depends(require_finance_reviewer)) -> dict:
+def approve_run(
+    run_id: str, principal: APIPrincipal = Depends(require_finance_reviewer)  # noqa: B008
+) -> dict:
     return _resume_run(
         run_id,
         {"status": "approved", "approved_by": principal.actor_id},
@@ -195,7 +229,9 @@ def approve_run(run_id: str, principal: APIPrincipal = Depends(require_finance_r
 
 
 @router.post("/runs/{run_id}/reject")
-def reject_run(run_id: str, principal: APIPrincipal = Depends(require_finance_reviewer)) -> dict:
+def reject_run(
+    run_id: str, principal: APIPrincipal = Depends(require_finance_reviewer)  # noqa: B008
+) -> dict:
     return _resume_run(
         run_id,
         {"status": "rejected", "approved_by": principal.actor_id},
@@ -250,7 +286,9 @@ def _live_boundary() -> LiveMattermostBursarBoundary:
     global LIVE_BURSAR_BOUNDARY, BURSAR_COORDINATOR
     if LIVE_BURSAR_BOUNDARY is None:
         try:
-            LIVE_BURSAR_BOUNDARY = LiveMattermostBursarBoundary.from_environment(repository=BURSAR_REPOSITORY)
+            LIVE_BURSAR_BOUNDARY = LiveMattermostBursarBoundary.from_environment(
+                repository=BURSAR_REPOSITORY
+            )
             BURSAR_COORDINATOR = LIVE_BURSAR_BOUNDARY.coordinator
         except ValueError as exc:
             raise HTTPException(

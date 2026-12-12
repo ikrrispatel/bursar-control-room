@@ -24,7 +24,7 @@ class ModelConfiguration(BaseModel):
         return value
 
     @classmethod
-    def from_env(cls) -> "ModelConfiguration":
+    def from_env(cls) -> ModelConfiguration:
         missing = [
             name
             for name in ("MODEL_API_KEY", "MODEL_BASE_URL", "MODEL_NAME")

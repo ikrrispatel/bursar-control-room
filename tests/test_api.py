@@ -1,8 +1,9 @@
-from fastapi.testclient import TestClient
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 from app.api.main import app
-from app.api.routes import RUNS, RUN_GRAPHS
+from app.api.routes import RUN_GRAPHS, RUNS
 
 client = TestClient(app)
 SAMPLE_INVOICE = Path("samples/invoice_001_canada_post_sample.pdf")
@@ -16,6 +17,7 @@ def test_health_endpoint() -> None:
 
 def test_create_run_with_files(tmp_path) -> None:
     import pathlib
+
     original_cwd = pathlib.Path.cwd
     pathlib.Path.cwd = lambda: tmp_path
 
@@ -23,7 +25,14 @@ def test_create_run_with_files(tmp_path) -> None:
         response = client.post(
             "/runs",
             files=[
-                ("files", (SAMPLE_INVOICE.name, SAMPLE_INVOICE.read_bytes(), "application/pdf")),
+                (
+                    "files",
+                    (
+                        SAMPLE_INVOICE.name,
+                        SAMPLE_INVOICE.read_bytes(),
+                        "application/pdf",
+                    ),
+                ),
             ],
         )
         assert response.status_code == 200

@@ -16,12 +16,16 @@ def evaluate_compliance(
         },
         {
             "control": "invoice_supporting_evidence",
-            "status": "passed" if {"invoice", "purchase_order", "delivery_note"}.issubset(document_types) else "review",
+            "status": "passed"
+            if {"invoice", "purchase_order", "delivery_note"}.issubset(document_types)
+            else "review",
             "message": "Invoice, PO, and delivery evidence should be retained for audit support.",
         },
         {
             "control": "segregation_of_duties",
-            "status": "passed" if (approval_route or {}).get("approver_role") != "system" or not exceptions else "review",
+            "status": "passed"
+            if (approval_route or {}).get("approver_role") != "system" or not exceptions
+            else "review",
             "message": "Exception invoices should be reviewed outside automated posting.",
         },
         {

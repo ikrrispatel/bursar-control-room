@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-
 
 AUDIT_PATH = Path("data/processed/audit.jsonl")
 
@@ -16,7 +15,7 @@ def stable_hash(payload: Any) -> str:
 
 
 def make_event_id(run_id: str, node_name: str, input_hash: str) -> str:
-    raw = f"{run_id}:{node_name}:{input_hash}".encode("utf-8")
+    raw = f"{run_id}:{node_name}:{input_hash}".encode()
     return hashlib.sha256(raw).hexdigest()[:24]
 
 
@@ -52,7 +51,7 @@ def write_audit_event(
 
     event = {
         "event_id": event_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "run_id": run_id,
         "node_name": node_name,
         "input_hash": input_hash,

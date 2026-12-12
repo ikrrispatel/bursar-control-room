@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Literal
 from uuid import uuid4
@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class AgentRole(StrEnum):
@@ -83,7 +83,7 @@ class SwitchMessage(BaseModel):
     timestamp: datetime = Field(default_factory=utc_now)
 
     @model_validator(mode="after")
-    def validate_sender_boundary(self) -> "SwitchMessage":
+    def validate_sender_boundary(self) -> SwitchMessage:
         is_agent_message = self.message_type in AGENT_MESSAGE_TYPES
         if is_agent_message:
             if self.sender_type != SenderType.AGENT:
@@ -108,7 +108,7 @@ class HumanCommand(BaseModel):
     reason: str | None = None
 
     @model_validator(mode="after")
-    def validate_reason(self) -> "HumanCommand":
+    def validate_reason(self) -> HumanCommand:
         if self.action in {"reject", "override"} and not (self.reason or "").strip():
             raise ValueError(f"{self.action} requires a reason")
         if self.action == "approve" and (self.reason or "").strip():

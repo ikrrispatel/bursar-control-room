@@ -1,7 +1,12 @@
 import json
 from pathlib import Path
 
-from app.services.audit import existing_event_ids, make_event_id, stable_hash, write_audit_event
+from app.services.audit import (
+    existing_event_ids,
+    make_event_id,
+    stable_hash,
+    write_audit_event,
+)
 
 
 def test_stable_hash_is_deterministic() -> None:

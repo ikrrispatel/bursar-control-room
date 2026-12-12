@@ -10,7 +10,9 @@ def build_payment_execution_plan(
 ) -> dict:
     fraud_blocked = fraud_result.get("fraud_status") == "blocked"
     payment_scheduled = payment_plan.get("payment_status") == "scheduled"
-    vendor_line_blocked = ledger_visibility_plan.get("vendor_line_blocked_for_payment", True)
+    vendor_line_blocked = ledger_visibility_plan.get(
+        "vendor_line_blocked_for_payment", True
+    )
 
     if fraud_blocked:
         status = "blocked_for_fraud_review"

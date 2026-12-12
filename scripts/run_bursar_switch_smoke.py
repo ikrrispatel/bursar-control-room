@@ -6,15 +6,27 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.switch_adapter import CaseCorrelation, MattermostSwitchAdapter, MessageType, SwitchConfiguration, SwitchMessage
+from app.switch_adapter import (
+    CaseCorrelation,
+    MattermostSwitchAdapter,
+    MessageType,
+    SwitchConfiguration,
+    SwitchMessage,
+)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Explicitly post one synthetic Bursar Switch smoke message.")
-    parser.add_argument("--send", action="store_true", help="actually post the synthetic message")
+    parser = argparse.ArgumentParser(
+        description="Explicitly post one synthetic Bursar Switch smoke message."
+    )
+    parser.add_argument(
+        "--send", action="store_true", help="actually post the synthetic message"
+    )
     args = parser.parse_args()
     if not args.send:
-        print("Switch smoke test is dry-run; no message posted. Pass --send to post one synthetic test message.")
+        print(
+            "Switch smoke test is dry-run; no message posted. Pass --send to post one synthetic test message."
+        )
         return 0
     try:
         configuration = SwitchConfiguration.from_env()
@@ -30,12 +42,19 @@ def main() -> int:
         message_type=MessageType.INVOICE_INTAKE,
         sender_type="human",
         sender_id="bursar-smoke-test",
-        payload={"vendor_name": "Synthetic Smoke Vendor", "invoice_number": "SMOKE-001", "total": "1.00", "currency": "USD"},
+        payload={
+            "vendor_name": "Synthetic Smoke Vendor",
+            "invoice_number": "SMOKE-001",
+            "total": "1.00",
+            "currency": "USD",
+        },
     )
     try:
         posted = adapter.post_message(message)
-        print(f"Live Switch smoke test posted message_id={posted.message_id} case_id={posted.case.case_id}")
-    except Exception as exc:  # provider errors are already safe and bounded
+        print(
+            f"Live Switch smoke test posted message_id={posted.message_id} case_id={posted.case.case_id}"
+        )
+    except Exception as exc:  # noqa: BLE001 - provider errors are already safe and bounded
         print(f"Live Switch smoke test failed safely: {exc}", file=sys.stderr)
         return 1
     finally:

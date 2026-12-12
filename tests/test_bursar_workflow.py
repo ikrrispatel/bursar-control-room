@@ -1,8 +1,12 @@
 import pytest
 
 from app.bursar.workflow import LocalBursarWorkflowCoordinator
-from app.switch_adapter import CaseCorrelation, LocalFixtureSwitchAdapter, MessageType, SwitchMessage
-
+from app.switch_adapter import (
+    CaseCorrelation,
+    LocalFixtureSwitchAdapter,
+    MessageType,
+    SwitchMessage,
+)
 
 EVIDENCE = {
     "evidence_id": "evidence-invoice-001",
@@ -67,7 +71,10 @@ def test_clean_invoice_intake_findings_approve_and_ledger():
 
     assert decided.case.status.value == "approved"
     assert decided.ledger_entry is not None
-    assert message_types(decided)[-2:] == [MessageType.HUMAN_DECISION_RECORDED, MessageType.LEDGER_RESULT]
+    assert message_types(decided)[-2:] == [
+        MessageType.HUMAN_DECISION_RECORDED,
+        MessageType.LEDGER_RESULT,
+    ]
     assert len(adapter.list_case_messages(room.room_id, "case-001")) == 10
 
 
@@ -110,7 +117,9 @@ def test_human_override_creates_ledger_and_audit_event():
     _, _, coordinator, result = setup_case(policy_warning="vendor is newly added")
 
     assert result.checks.policy.status == "warning"
-    decided = coordinator.decide("override case-001 verified vendor exception", "finance-001")
+    decided = coordinator.decide(
+        "override case-001 verified vendor exception", "finance-001"
+    )
 
     assert decided.case.status.value == "approved_with_exception"
     assert decided.ledger_entry is not None
@@ -135,7 +144,10 @@ def test_separate_cases_and_rooms_are_isolated():
     assert decided.case.room_id == room_one.room_id
     assert coordinator.cases["case-002"].status.value == "pending_review"
     assert set(coordinator.ledger_entries) == {"case-001"}
-    assert {message.case.case_id for message in adapter.list_case_messages(room_two.room_id, "case-002")} == {"case-002"}
+    assert {
+        message.case.case_id
+        for message in adapter.list_case_messages(room_two.room_id, "case-002")
+    } == {"case-002"}
 
 
 def test_missing_actor_identity_is_rejected():

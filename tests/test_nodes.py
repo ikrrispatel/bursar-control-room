@@ -1,11 +1,12 @@
 from unittest.mock import patch
 
 from app.graph.nodes import (
-    approval_routing,
-    approval_gate,
+    accounting_platform_profile_node,
     ai_cost_tracking,
     ai_governance_check,
-    accounting_platform_profile_node,
+    approval_gate,
+    approval_routing,
+    automation_readiness_check,
     classify_ap_exceptions,
     compliance_check,
     duplicate_check,
@@ -13,7 +14,6 @@ from app.graph.nodes import (
     finance_agent_planning,
     industry_policy_check,
     kpi_snapshot,
-    automation_readiness_check,
     match_invoice_po_delivery,
     multi_company_controls,
     normalize_ap_documents,
@@ -72,7 +72,9 @@ class TestParseDocuments:
             result = parse_documents_fast_with_liteparse(make_state())
 
         assert result["parsed_documents"] == [parsed]
-        assert result["parser_route"] == [{"parser": "liteparse", "reason": "fast_default"}]
+        assert result["parser_route"] == [
+            {"parser": "liteparse", "reason": "fast_default"}
+        ]
 
     def test_returns_warning_when_parser_fails(self) -> None:
         with patch("app.graph.nodes.LiteParseAdapter") as adapter:
@@ -107,7 +109,9 @@ class TestParseDocuments:
             )
 
         assert result["parsed_documents"] == [parsed]
-        assert result["parser_route"] == [{"parser": "docling", "reason": "cli_selected"}]
+        assert result["parser_route"] == [
+            {"parser": "docling", "reason": "cli_selected"}
+        ]
         adapter.assert_called_once_with()
 
 
@@ -168,7 +172,11 @@ class TestDuplicateCheck:
 
     def test_flags_duplicate_fixture(self) -> None:
         result = duplicate_check(
-            make_state(uploaded_documents=[{"path": "duplicate_001.pdf", "document_type": "invoice"}])
+            make_state(
+                uploaded_documents=[
+                    {"path": "duplicate_001.pdf", "document_type": "invoice"}
+                ]
+            )
         )
         assert result["duplicate_result"]["duplicate_status"] == "confirmed_duplicate"
 
@@ -198,7 +206,10 @@ class TestRiskScore:
             make_state(
                 validation_errors=[],
                 business_rule_errors=[],
-                duplicate_result={"duplicate_status": "clear", "duplicate_candidates": []},
+                duplicate_result={
+                    "duplicate_status": "clear",
+                    "duplicate_candidates": [],
+                },
                 match_result={"match_status": "matched", "mismatch_reasons": []},
             )
         )
@@ -211,8 +222,14 @@ class TestRiskScore:
             make_state(
                 validation_errors=[],
                 business_rule_errors=[{"code": "missing_po"}],
-                duplicate_result={"duplicate_status": "clear", "duplicate_candidates": []},
-                match_result={"match_status": "mismatch", "mismatch_reasons": ["missing_purchase_order"]},
+                duplicate_result={
+                    "duplicate_status": "clear",
+                    "duplicate_candidates": [],
+                },
+                match_result={
+                    "match_status": "mismatch",
+                    "mismatch_reasons": ["missing_purchase_order"],
+                },
             )
         )
         assert result["risk_level"] == "medium"
@@ -225,7 +242,10 @@ class TestClassifyApExceptions:
             make_state(
                 business_rule_errors=[{"code": "missing_po", "severity": "medium"}],
                 duplicate_result={"duplicate_status": "clear"},
-                match_result={"match_status": "mismatch", "mismatch_reasons": ["missing_purchase_order"]},
+                match_result={
+                    "match_status": "mismatch",
+                    "mismatch_reasons": ["missing_purchase_order"],
+                },
             )
         )
         assert result["exception_result"]["exception_status"] == "open"
@@ -235,7 +255,14 @@ class TestClassifyApExceptions:
 class TestSuggestGlCoding:
     def test_returns_coding_result(self) -> None:
         result = suggest_gl_coding_node(
-            make_state(uploaded_documents=[{"path": "invoice_007_aws_europe_vat.pdf", "document_type": "invoice"}])
+            make_state(
+                uploaded_documents=[
+                    {
+                        "path": "invoice_007_aws_europe_vat.pdf",
+                        "document_type": "invoice",
+                    }
+                ]
+            )
         )
         assert result["gl_coding_result"]["coding_status"] == "suggested"
 
@@ -243,7 +270,11 @@ class TestSuggestGlCoding:
 class TestAccountingPlatformProfile:
     def test_returns_platform_profile(self) -> None:
         result = accounting_platform_profile_node(
-            make_state(uploaded_documents=[{"path": "exact_invoice.pdf", "document_type": "invoice"}])
+            make_state(
+                uploaded_documents=[
+                    {"path": "exact_invoice.pdf", "document_type": "invoice"}
+                ]
+            )
         )
         assert result["accounting_platform_profile"]["selected_platform"] == "exact"
 
@@ -252,8 +283,13 @@ class TestMultiCompanyControls:
     def test_returns_multi_company_controls(self) -> None:
         result = multi_company_controls(
             make_state(
-                uploaded_documents=[{"path": "exact_eu_invoice.pdf", "document_type": "invoice"}],
-                accounting_platform_profile={"supports_multi_company": True, "supports_accountant_collaboration": True},
+                uploaded_documents=[
+                    {"path": "exact_eu_invoice.pdf", "document_type": "invoice"}
+                ],
+                accounting_platform_profile={
+                    "supports_multi_company": True,
+                    "supports_accountant_collaboration": True,
+                },
             )
         )
         assert result["multi_company_result"]["entity_code"] == "eu_entity"
@@ -263,7 +299,9 @@ class TestIndustryPolicyCheck:
     def test_returns_industry_policy(self) -> None:
         result = industry_policy_check(
             make_state(
-                uploaded_documents=[{"path": "manufacturing_invoice.pdf", "document_type": "invoice"}],
+                uploaded_documents=[
+                    {"path": "manufacturing_invoice.pdf", "document_type": "invoice"}
+                ],
                 gl_coding_result={"gl_account": "5000", "cost_center": "plant"},
             )
         )
@@ -276,7 +314,10 @@ class TestApprovalRouting:
             make_state(
                 risk_level="medium",
                 risk_score=40.0,
-                exception_result={"categories": ["pricing"], "exceptions": [{"code": "match:total_mismatch"}]},
+                exception_result={
+                    "categories": ["pricing"],
+                    "exceptions": [{"code": "match:total_mismatch"}],
+                },
                 gl_coding_result={"coding_status": "suggested"},
             )
         )
@@ -315,10 +356,23 @@ class TestErpSyncPlanning:
     def test_returns_sync_plan(self) -> None:
         result = erp_sync_planning(
             make_state(
-                gl_coding_result={"gl_account": "5400-postage", "cost_center": "operations", "allocation": []},
-                compliance_result={"compliance_status": "ready", "retention_class": "financial_record"},
-                payment_plan={"recommendation": "pay_by_discount_window", "target_payment_date": "2026-07-01"},
-                accounting_platform_profile={"selected_platform": "exact", "connector_contract": {}},
+                gl_coding_result={
+                    "gl_account": "5400-postage",
+                    "cost_center": "operations",
+                    "allocation": [],
+                },
+                compliance_result={
+                    "compliance_status": "ready",
+                    "retention_class": "financial_record",
+                },
+                payment_plan={
+                    "recommendation": "pay_by_discount_window",
+                    "target_payment_date": "2026-07-01",
+                },
+                accounting_platform_profile={
+                    "selected_platform": "exact",
+                    "connector_contract": {},
+                },
                 multi_company_result={"entity_code": "eu_entity"},
                 industry_policy_result={"industry": "generic"},
             )
@@ -362,7 +416,10 @@ class TestAutomationReadinessCheck:
                 ai_governance_result={"governance_status": "ready"},
             )
         )
-        assert result["automation_readiness"]["recommended_autonomy_level"] == "auto_process_with_audit"
+        assert (
+            result["automation_readiness"]["recommended_autonomy_level"]
+            == "auto_process_with_audit"
+        )
 
 
 class TestAiCostTracking:
@@ -388,13 +445,18 @@ class TestApprovalGate:
             risk_level="medium",
             risk_score=30.0,
             risk_reasons=["missing_po"],
-            match_result={"match_status": "mismatch", "mismatch_reasons": ["total_mismatch"]},
+            match_result={
+                "match_status": "mismatch",
+                "mismatch_reasons": ["total_mismatch"],
+            },
             duplicate_result={"duplicate_status": "clear"},
         )
 
         with (
             patch("app.graph.nodes.write_audit_event"),
-            patch("app.graph.nodes.interrupt", return_value={"status": "approved"}) as mock,
+            patch(
+                "app.graph.nodes.interrupt", return_value={"status": "approved"}
+            ) as mock,
         ):
             result = approval_gate(state)
 
@@ -408,7 +470,10 @@ class TestApprovalGate:
             risk_score=30.0,
             risk_reasons=["missing_po"],
             business_rule_errors=[{"code": "missing_po"}],
-            match_result={"match_status": "mismatch", "mismatch_reasons": ["missing_purchase_order"]},
+            match_result={
+                "match_status": "mismatch",
+                "mismatch_reasons": ["missing_purchase_order"],
+            },
             duplicate_result={"duplicate_status": "clear"},
         )
 
@@ -420,7 +485,10 @@ class TestApprovalGate:
 
         write_audit_event.assert_called_once()
         assert write_audit_event.call_args.kwargs["node_name"] == "approval_gate"
-        assert write_audit_event.call_args.kwargs["output_summary"]["status"] == "requires_approval"
+        assert (
+            write_audit_event.call_args.kwargs["output_summary"]["status"]
+            == "requires_approval"
+        )
 
 
 class TestPostToErpMock:
@@ -447,7 +515,9 @@ class TestWriteAuditLog:
     def test_writes_audit_event(self) -> None:
         event = {"event_id": "event-1", "status": "written"}
 
-        with patch("app.graph.nodes.write_audit_event", return_value=event) as write_audit_event:
+        with patch(
+            "app.graph.nodes.write_audit_event", return_value=event
+        ) as write_audit_event:
             result = write_audit_log(
                 make_state(
                     risk_level="low",
@@ -471,7 +541,10 @@ class TestKpiSnapshot:
                 exception_result={"exception_count": 0},
                 approval_route={"route": "auto_post"},
                 erp_result={"status": "posted"},
-                payment_plan={"payment_status": "scheduled", "cashflow_bucket": "next_10_days"},
+                payment_plan={
+                    "payment_status": "scheduled",
+                    "cashflow_bucket": "next_10_days",
+                },
             )
         )
         assert result["kpi_snapshot"]["touchless_rate"] == 1.0

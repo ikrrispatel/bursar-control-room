@@ -8,17 +8,15 @@ from typing import Any
 
 import httpx
 
+from app.switch_adapter.config import MattermostRelayConfiguration, SwitchConfiguration
 from app.switch_adapter.local_fixture import COMMAND_RE
 from app.switch_adapter.models import (
     HumanCommand,
-    MessageType,
     SenderType,
     SwitchMessage,
     SwitchRoom,
 )
-from app.switch_adapter.config import MattermostRelayConfiguration, SwitchConfiguration
 from app.switch_adapter.render import protocol_envelope, render_mattermost_message
-
 
 LOGGER = logging.getLogger(__name__)
 ENVELOPE_SCHEMA = "bursar.switch.message.v1"
@@ -54,7 +52,9 @@ class MattermostSwitchAdapter:
         if max_retries < 0:
             raise ValueError("max_retries must be non-negative")
         self.max_retries = max_retries
-        self._client = client or httpx.Client(timeout=self.configuration.timeout_seconds)
+        self._client = client or httpx.Client(
+            timeout=self.configuration.timeout_seconds
+        )
         self._owns_client = client is None
         self._resolved_room: SwitchRoom | None = None
         self._session_token: str | None = None
@@ -71,11 +71,15 @@ class MattermostSwitchAdapter:
             room = self._get_room(self.configuration.channel_id)
         elif getattr(self.configuration, "channel_name", None):
             if not team_id:
-                raise ValueError("SWITCH_TEAM_ID is required when SWITCH_CHANNEL_NAME is used")
+                raise ValueError(
+                    "SWITCH_TEAM_ID is required when SWITCH_CHANNEL_NAME is used"
+                )
             room = self._resolve_room_by_name(self.configuration.channel_name, team_id)
         else:
             if not team_id:
-                raise ValueError("SWITCH_TEAM_ID is required when creating a Mattermost room")
+                raise ValueError(
+                    "SWITCH_TEAM_ID is required when creating a Mattermost room"
+                )
             channel_name = self._channel_name(name)
             payload = {
                 "team_id": team_id,
@@ -86,8 +90,13 @@ class MattermostSwitchAdapter:
             }
             response = self._request("POST", "/api/v4/channels", json=payload)
             room = self._room_from_provider(response)
-        if room.room_id != self.configuration.channel_id and self.configuration.channel_id:
-            raise SwitchProviderError("provider returned a different configured channel")
+        if (
+            room.room_id != self.configuration.channel_id
+            and self.configuration.channel_id
+        ):
+            raise SwitchProviderError(
+                "provider returned a different configured channel"
+            )
         if team_id and room.team_id != team_id:
             raise SwitchProviderError("configured channel belongs to a different team")
         self._resolved_room = room
@@ -119,7 +128,9 @@ class MattermostSwitchAdapter:
         messages: list[SwitchMessage] = []
         for post in posts:
             if self._required_string(post, "channel_id") != room_id:
-                raise SwitchMalformedResponseError("provider returned a post for another channel")
+                raise SwitchMalformedResponseError(
+                    "provider returned a post for another channel"
+                )
             props = post.get("props")
             envelope = props.get("bursar_protocol") if isinstance(props, dict) else None
             text = post.get("message")
@@ -127,8 +138,13 @@ class MattermostSwitchAdapter:
                 try:
                     envelope = json.loads(text)
                 except json.JSONDecodeError as exc:
-                    raise SwitchMalformedResponseError("provider returned invalid message JSON") from exc
-            if not isinstance(envelope, dict) or envelope.get("schema") != ENVELOPE_SCHEMA:
+                    raise SwitchMalformedResponseError(
+                        "provider returned invalid message JSON"
+                    ) from exc
+            if (
+                not isinstance(envelope, dict)
+                or envelope.get("schema") != ENVELOPE_SCHEMA
+            ):
                 continue
             message = self._decode_message(envelope, self._required_string(post, "id"))
             if message.room_id == room_id and message.case.case_id == case_id:
@@ -149,7 +165,9 @@ class MattermostSwitchAdapter:
         )
         return self._posts_from_provider(response)
 
-    def parse_human_command(self, command: str, actor_id: str, actor_type: str = "human") -> HumanCommand:
+    def parse_human_command(
+        self, command: str, actor_id: str, actor_type: str = "human"
+    ) -> HumanCommand:
         if actor_type != SenderType.HUMAN:
             raise PermissionError("agent commands cannot create human decisions")
         if not actor_id.strip():
@@ -181,44 +199,60 @@ class MattermostSwitchAdapter:
     def _resolve_team_by_name(self, team_name: str) -> str:
         response = self._request("GET", "/api/v4/teams", params={"per_page": 200})
         if not isinstance(response, list):
-            raise SwitchMalformedResponseError("provider team lookup returned an unexpected JSON shape")
+            raise SwitchMalformedResponseError(
+                "provider team lookup returned an unexpected JSON shape"
+            )
         normalized = team_name.strip().casefold()
         matches = [
             item
             for item in response
             if isinstance(item, dict)
             and any(
-                isinstance(item.get(key), str) and item[key].strip().casefold() == normalized
+                isinstance(item.get(key), str)
+                and item[key].strip().casefold() == normalized
                 for key in ("display_name", "name")
             )
         ]
         if not matches:
             raise SwitchProviderError("no Mattermost team matched SWITCH_TEAM_NAME")
         if len(matches) > 1:
-            raise SwitchProviderError("SWITCH_TEAM_NAME resolved to multiple Mattermost teams")
+            raise SwitchProviderError(
+                "SWITCH_TEAM_NAME resolved to multiple Mattermost teams"
+            )
         return self._required_string(matches[0], "id")
 
     def _resolve_room_by_name(self, channel_name: str, team_id: str) -> SwitchRoom:
-        response = self._request("GET", f"/api/v4/teams/{team_id}/channels", params={"per_page": 200})
+        response = self._request(
+            "GET", f"/api/v4/teams/{team_id}/channels", params={"per_page": 200}
+        )
         if not isinstance(response, list):
-            raise SwitchMalformedResponseError("provider channel lookup returned an unexpected JSON shape")
+            raise SwitchMalformedResponseError(
+                "provider channel lookup returned an unexpected JSON shape"
+            )
         normalized = channel_name.strip().casefold()
         matches = [
             item
             for item in response
             if isinstance(item, dict)
             and any(
-                isinstance(item.get(key), str) and item[key].strip().casefold() == normalized
+                isinstance(item.get(key), str)
+                and item[key].strip().casefold() == normalized
                 for key in ("display_name", "name")
             )
         ]
         if not matches:
-            raise SwitchProviderError("no Mattermost channel matched SWITCH_CHANNEL_NAME")
+            raise SwitchProviderError(
+                "no Mattermost channel matched SWITCH_CHANNEL_NAME"
+            )
         if len(matches) > 1:
-            raise SwitchProviderError("SWITCH_CHANNEL_NAME resolved to multiple Mattermost channels")
+            raise SwitchProviderError(
+                "SWITCH_CHANNEL_NAME resolved to multiple Mattermost channels"
+            )
         return self._room_from_provider(matches[0])
 
-    def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any] | list[Any]:
+    def _request(
+        self, method: str, path: str, **kwargs: Any
+    ) -> dict[str, Any] | list[Any]:
         headers = {"Authorization": f"Bearer {self._get_auth_token()}"}
         for attempt in range(self.max_retries + 1):
             try:
@@ -231,27 +265,55 @@ class MattermostSwitchAdapter:
                 )
             except httpx.TimeoutException as exc:
                 if attempt < self.max_retries:
-                    LOGGER.warning("switch request timeout; retry=%s method=%s path=%s", attempt + 1, method, path)
+                    LOGGER.warning(
+                        "switch request timeout; retry=%s method=%s path=%s",
+                        attempt + 1,
+                        method,
+                        path,
+                    )
                     continue
-                raise SwitchTransportError("Switch request timed out after bounded retries") from exc
+                raise SwitchTransportError(
+                    "Switch request timed out after bounded retries"
+                ) from exc
             except httpx.RequestError as exc:
                 if attempt < self.max_retries:
-                    LOGGER.warning("switch request failed; retry=%s method=%s path=%s", attempt + 1, method, path)
+                    LOGGER.warning(
+                        "switch request failed; retry=%s method=%s path=%s",
+                        attempt + 1,
+                        method,
+                        path,
+                    )
                     continue
-                raise SwitchTransportError("Switch request failed after bounded retries") from exc
-            if response.status_code in RETRYABLE_STATUS_CODES and attempt < self.max_retries:
-                LOGGER.warning("switch provider retryable response; retry=%s status=%s path=%s", attempt + 1, response.status_code, path)
+                raise SwitchTransportError(
+                    "Switch request failed after bounded retries"
+                ) from exc
+            if (
+                response.status_code in RETRYABLE_STATUS_CODES
+                and attempt < self.max_retries
+            ):
+                LOGGER.warning(
+                    "switch provider retryable response; retry=%s status=%s path=%s",
+                    attempt + 1,
+                    response.status_code,
+                    path,
+                )
                 continue
             if response.status_code in {401, 403}:
                 raise SwitchUnauthorizedError("Switch authorization failed")
             if response.status_code >= 400:
-                raise SwitchProviderError(f"Switch provider returned HTTP {response.status_code}")
+                raise SwitchProviderError(
+                    f"Switch provider returned HTTP {response.status_code}"
+                )
             try:
                 body = response.json()
             except ValueError as exc:
-                raise SwitchMalformedResponseError("Switch provider returned non-JSON data") from exc
+                raise SwitchMalformedResponseError(
+                    "Switch provider returned non-JSON data"
+                ) from exc
             if not isinstance(body, (dict, list)):
-                raise SwitchMalformedResponseError("Switch provider returned an unexpected JSON shape")
+                raise SwitchMalformedResponseError(
+                    "Switch provider returned an unexpected JSON shape"
+                )
             return body
         raise SwitchTransportError("Switch request exhausted retries")
 
@@ -269,64 +331,94 @@ class MattermostSwitchAdapter:
         username = getattr(self.configuration, "username", None)
         password = getattr(self.configuration, "password", None)
         if username is None or password is None:
-            raise SwitchUnauthorizedError("Mattermost relay credentials are unavailable")
+            raise SwitchUnauthorizedError(
+                "Mattermost relay credentials are unavailable"
+            )
         for attempt in range(self.max_retries + 1):
             try:
                 response = self._client.request(
                     "POST",
                     f"{self.configuration.base_url}/api/v4/users/login",
-                    json={"login_id": username.get_secret_value(), "password": password.get_secret_value()},
+                    json={
+                        "login_id": username.get_secret_value(),
+                        "password": password.get_secret_value(),
+                    },
                     timeout=self.configuration.timeout_seconds,
                 )
             except httpx.TimeoutException as exc:
                 if attempt < self.max_retries:
                     LOGGER.warning("Mattermost login timeout; retry=%s", attempt + 1)
                     continue
-                raise SwitchTransportError("Mattermost login timed out after bounded retries") from exc
+                raise SwitchTransportError(
+                    "Mattermost login timed out after bounded retries"
+                ) from exc
             except httpx.RequestError as exc:
                 if attempt < self.max_retries:
                     LOGGER.warning("Mattermost login failed; retry=%s", attempt + 1)
                     continue
-                raise SwitchTransportError("Mattermost login failed after bounded retries") from exc
-            if response.status_code in RETRYABLE_STATUS_CODES and attempt < self.max_retries:
-                LOGGER.warning("Mattermost login retryable response; retry=%s status=%s", attempt + 1, response.status_code)
+                raise SwitchTransportError(
+                    "Mattermost login failed after bounded retries"
+                ) from exc
+            if (
+                response.status_code in RETRYABLE_STATUS_CODES
+                and attempt < self.max_retries
+            ):
+                LOGGER.warning(
+                    "Mattermost login retryable response; retry=%s status=%s",
+                    attempt + 1,
+                    response.status_code,
+                )
                 continue
             if response.status_code in {401, 403}:
                 raise SwitchUnauthorizedError("Mattermost login authorization failed")
             if response.status_code >= 400:
-                raise SwitchProviderError(f"Mattermost login returned HTTP {response.status_code}")
+                raise SwitchProviderError(
+                    f"Mattermost login returned HTTP {response.status_code}"
+                )
             session_token = response.headers.get("Token")
             if not session_token:
-                raise SwitchMalformedResponseError("Mattermost login response did not include a session token")
+                raise SwitchMalformedResponseError(
+                    "Mattermost login response did not include a session token"
+                )
             self._session_token = session_token
             return
         raise SwitchTransportError("Mattermost login exhausted retries")
 
     @staticmethod
     def _encode_message(message: SwitchMessage) -> str:
-        return json.dumps(protocol_envelope(message), separators=(",", ":"), sort_keys=True)
+        return json.dumps(
+            protocol_envelope(message), separators=(",", ":"), sort_keys=True
+        )
 
     @staticmethod
     def _decode_message(envelope: dict[str, Any], provider_id: str) -> SwitchMessage:
         payload = envelope.get("message")
         if not isinstance(payload, dict):
-            raise SwitchMalformedResponseError("provider message envelope is missing a typed message")
+            raise SwitchMalformedResponseError(
+                "provider message envelope is missing a typed message"
+            )
         payload["message_id"] = provider_id
         try:
             return SwitchMessage.model_validate(payload)
         except ValueError as exc:
-            raise SwitchMalformedResponseError("provider message failed typed validation") from exc
+            raise SwitchMalformedResponseError(
+                "provider message failed typed validation"
+            ) from exc
 
     @staticmethod
     def _posts_from_provider(response: dict[str, Any]) -> list[dict[str, Any]]:
         posts = response.get("posts")
         order = response.get("order")
         if not isinstance(posts, dict) or not isinstance(order, list):
-            raise SwitchMalformedResponseError("provider posts response is missing posts/order")
+            raise SwitchMalformedResponseError(
+                "provider posts response is missing posts/order"
+            )
         result: list[dict[str, Any]] = []
         for post_id in order:
             if not isinstance(post_id, str) or not isinstance(posts.get(post_id), dict):
-                raise SwitchMalformedResponseError("provider posts response contains an invalid post")
+                raise SwitchMalformedResponseError(
+                    "provider posts response contains an invalid post"
+                )
             result.append(posts[post_id])
         return result
 
@@ -342,7 +434,12 @@ class MattermostSwitchAdapter:
         room_id = cls._required_string(response, "id")
         name = cls._required_string(response, "display_name")
         team_id = cls._required_string(response, "team_id")
-        return SwitchRoom(room_id=room_id, name=name, purpose=response.get("purpose") or "", team_id=team_id)
+        return SwitchRoom(
+            room_id=room_id,
+            name=name,
+            purpose=response.get("purpose") or "",
+            team_id=team_id,
+        )
 
     @staticmethod
     def _channel_name(name: str) -> str:

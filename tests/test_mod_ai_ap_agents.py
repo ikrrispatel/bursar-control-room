@@ -10,14 +10,22 @@ from app.services.vendor_relationship import build_vendor_relationship_plan
 def test_invoice_capture_detects_email_portal_and_edi_channels() -> None:
     result = build_invoice_capture_plan(
         uploaded_documents=[
-            {"path": "email_supplier_portal_edi_invoice.pdf", "document_type": "invoice"},
+            {
+                "path": "email_supplier_portal_edi_invoice.pdf",
+                "document_type": "invoice",
+            },
         ],
         parser_route=[{"parser": "liteparse", "reason": "fast_default"}],
         parser_warnings=[],
     )
 
     assert result["capture_status"] == "ready"
-    assert set(result["detected_channels"]) == {"email", "supplier_portal", "edi", "manual_upload"}
+    assert set(result["detected_channels"]) == {
+        "email",
+        "supplier_portal",
+        "edi",
+        "manual_upload",
+    }
     assert result["coverage"]["physical_mail"] == "planned"
 
 
@@ -39,14 +47,20 @@ def test_fraud_detection_blocks_duplicate_and_payment_instruction_change() -> No
 
 def test_payment_execution_waits_for_fraud_clearance_and_final_approval() -> None:
     fraud_blocked = build_payment_execution_plan(
-        payment_plan={"payment_status": "scheduled", "target_payment_date": "2026-07-01"},
+        payment_plan={
+            "payment_status": "scheduled",
+            "target_payment_date": "2026-07-01",
+        },
         approval_route={"route": "auto_post"},
         fraud_result={"fraud_status": "blocked"},
         ledger_visibility_plan={"vendor_line_blocked_for_payment": False},
         erp_sync_plan={"target_system": "netsuite"},
     )
     approval_blocked = build_payment_execution_plan(
-        payment_plan={"payment_status": "scheduled", "target_payment_date": "2026-07-01"},
+        payment_plan={
+            "payment_status": "scheduled",
+            "target_payment_date": "2026-07-01",
+        },
         approval_route={"route": "finance_review"},
         fraud_result={"fraud_status": "monitored"},
         ledger_visibility_plan={"vendor_line_blocked_for_payment": True},
@@ -54,11 +68,16 @@ def test_payment_execution_waits_for_fraud_clearance_and_final_approval() -> Non
     )
 
     assert fraud_blocked["payment_execution_status"] == "blocked_for_fraud_review"
-    assert approval_blocked["payment_execution_status"] == "blocked_until_final_approval"
+    assert (
+        approval_blocked["payment_execution_status"] == "blocked_until_final_approval"
+    )
 
 
 def test_vendor_relationship_and_visibility_surface_cash_flow_risk() -> None:
-    payment_execution = {"payment_execution_status": "blocked_until_exception_resolved", "payment_run_ready": False}
+    payment_execution = {
+        "payment_execution_status": "blocked_until_exception_resolved",
+        "payment_run_ready": False,
+    }
     vendor = build_vendor_relationship_plan(
         exception_result={"exception_status": "open"},
         payment_plan={"payment_status": "blocked"},
@@ -75,7 +94,10 @@ def test_vendor_relationship_and_visibility_surface_cash_flow_risk() -> None:
     assert vendor["vendor_relationship_status"] == "at_risk"
     assert vendor["late_payment_risk"] is True
     assert visibility["cash_flow_visibility"] == "blocked"
-    assert visibility["invoice_volume_capacity"]["scale_without_headcount_signal"] == "exception_staffing_required"
+    assert (
+        visibility["invoice_volume_capacity"]["scale_without_headcount_signal"]
+        == "exception_staffing_required"
+    )
 
 
 def test_agent_orchestration_tracks_end_to_end_handoffs() -> None:
@@ -105,9 +127,18 @@ def test_graph_includes_mod_ai_agent_outputs() -> None:
         {
             "run_id": "mod-ai-agent-test",
             "uploaded_documents": [
-                {"path": "samples/email_supplier_portal_invoice_007_aws_europe_vat.pdf", "document_type": "invoice"},
-                {"path": "samples/purchase_order_001_polychemtex.pdf", "document_type": "purchase_order"},
-                {"path": "samples/delivery_note_003_en_sample.pdf", "document_type": "delivery_note"},
+                {
+                    "path": "samples/email_supplier_portal_invoice_007_aws_europe_vat.pdf",
+                    "document_type": "invoice",
+                },
+                {
+                    "path": "samples/purchase_order_001_polychemtex.pdf",
+                    "document_type": "purchase_order",
+                },
+                {
+                    "path": "samples/delivery_note_003_en_sample.pdf",
+                    "document_type": "delivery_note",
+                },
             ],
         },
         config={"configurable": {"thread_id": "mod-ai-agent-test"}},

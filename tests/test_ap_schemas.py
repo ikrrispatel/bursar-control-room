@@ -16,7 +16,7 @@ def make_party(name: str = "Acme BV") -> Party:
 
 def make_line_item(
     description: str = "Consulting",
-    quantity: Decimal = Decimal("1"),
+    quantity: Decimal = Decimal(1),
     unit_price: Decimal = Decimal("100.00"),
 ) -> LineItem:
     return LineItem(
@@ -35,15 +35,15 @@ class TestMoneyAmount:
 
     def test_zero_amount_rejected(self) -> None:
         with pytest.raises(ValidationError):
-            MoneyAmount(amount=Decimal("0"), currency="EUR")
+            MoneyAmount(amount=Decimal(0), currency="EUR")
 
     def test_negative_amount_rejected(self) -> None:
         with pytest.raises(ValidationError):
-            MoneyAmount(amount=Decimal("-10"), currency="EUR")
+            MoneyAmount(amount=Decimal(-10), currency="EUR")
 
     def test_invalid_currency_rejected(self) -> None:
         with pytest.raises(ValidationError):
-            MoneyAmount(amount=Decimal("100"), currency="JPY")
+            MoneyAmount(amount=Decimal(100), currency="JPY")
 
 
 class TestLineItem:
@@ -55,7 +55,7 @@ class TestLineItem:
         with pytest.raises(ValidationError):
             LineItem(
                 description="Consulting",
-                quantity=Decimal("2"),
+                quantity=Decimal(2),
                 unit_price=Decimal("50.00"),
                 line_total=Decimal("200.00"),
             )
@@ -64,18 +64,18 @@ class TestLineItem:
         with pytest.raises(ValidationError):
             LineItem(
                 description="",
-                quantity=Decimal("1"),
-                unit_price=Decimal("100"),
-                line_total=Decimal("100"),
+                quantity=Decimal(1),
+                unit_price=Decimal(100),
+                line_total=Decimal(100),
             )
 
     def test_zero_quantity(self) -> None:
         with pytest.raises(ValidationError):
             LineItem(
                 description="Item",
-                quantity=Decimal("0"),
-                unit_price=Decimal("100"),
-                line_total=Decimal("0"),
+                quantity=Decimal(0),
+                unit_price=Decimal(100),
+                line_total=Decimal(0),
             )
 
 

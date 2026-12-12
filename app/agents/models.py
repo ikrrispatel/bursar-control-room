@@ -30,7 +30,9 @@ class AgentExtractionInput(BaseModel):
 
     case_id: str = Field(min_length=1)
     invoice_text: str = Field(default="", max_length=12000)
-    evidence_locations: list[AgentSourceLocation] = Field(default_factory=list, max_length=50)
+    evidence_locations: list[AgentSourceLocation] = Field(
+        default_factory=list, max_length=50
+    )
 
 
 class AgentExtractionResult(BaseModel):

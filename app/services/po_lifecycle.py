@@ -16,14 +16,22 @@ def build_po_lifecycle_plan(
     inbound_signal = "inbound_shipment" in evidence or "shipment" in evidence
 
     return {
-        "po_lifecycle_status": "matched" if match_result.get("match_status") == "matched" else "review_required",
+        "po_lifecycle_status": "matched"
+        if match_result.get("match_status") == "matched"
+        else "review_required",
         "supports_po_creation": True,
         "supports_po_approval": True,
         "purchase_type": "asset_purchase",
         "po_present": has_po,
         "receiving_evidence_present": has_delivery,
-        "inbound_shipment_review": "required" if inbound_signal else "not_required_for_fixture",
-        "matching_mode": "three_way_match" if has_po and has_delivery else "exception_match",
-        "next_action": "release_to_invoice_approval" if has_po and has_delivery else "create_or_attach_po",
+        "inbound_shipment_review": "required"
+        if inbound_signal
+        else "not_required_for_fixture",
+        "matching_mode": "three_way_match"
+        if has_po and has_delivery
+        else "exception_match",
+        "next_action": "release_to_invoice_approval"
+        if has_po and has_delivery
+        else "create_or_attach_po",
         "approval_route": approval_route.get("route"),
     }

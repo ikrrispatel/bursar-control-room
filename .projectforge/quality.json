@@ -1,0 +1,30 @@
+{
+  "project": "bursar-control-room",
+  "stage": "advanced",
+  "domain": "backend engineering, distributed systems, document intelligence, cybersecurity",
+  "complexity": "flagship",
+  "acceptance_criteria": [
+    {"id": "AC-1", "description": "Audit and reference evidence are recorded before implementation.", "status": "pass", "evidence": ["reports/audit-findings.md", "references/REFERENCE_ANALYSIS.md"]},
+    {"id": "AC-2", "description": "Deterministic extraction exposes evidence, confidence, and review status without inventing fields.", "status": "pass", "evidence": ["app/services/extraction.py", "tests/test_extraction_v2.py"]},
+    {"id": "AC-3", "description": "Durable transitions and accounting effects are idempotent and replayable.", "status": "pass", "evidence": ["app/bursar/durable.py", "tests/test_durable_workflow.py"]},
+    {"id": "AC-4", "description": "Financial correctness and tamper-evident primitives have focused tests.", "status": "pass", "evidence": ["app/financial/validation.py", "app/services/audit_chain.py", "tests/test_financial_validation.py", "tests/test_audit_chain.py"]},
+    {"id": "AC-5", "description": "Complete flagship quality evidence and external ERP validation are complete.", "status": "in_progress", "evidence": [".projectforge/STATUS.md"]}
+  ],
+  "critical_findings": [
+    "Historical .env.example secret-like value is present in preserved Git history and requires release-history remediation or documented exception.",
+    "Dependency scanner reports vulnerabilities in the current locked transitive set; remediation requires compatibility review.",
+    "External accounting sandbox and representative real-document extraction evaluation are not available yet."
+  ],
+  "evidence": {
+    "reference_analysis": {"status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
+    "license_review": {"status": "pass", "evidence": ["references/LICENSE_REVIEW.md"]},
+    "dependencies": {"status": "in_progress", "evidence": ["uv.lock"]},
+    "tests": {"status": "pass", "evidence": ["tests/"]},
+    "security": {"status": "in_progress", "evidence": ["docs/THREAT_MODEL.md", "SECURITY.md"]},
+    "benchmarks": {"status": "in_progress", "evidence": ["benchmarks/run_bursar_v2.py", "reports/benchmark-v2.json"]},
+    "review": {"status": "in_progress", "evidence": [".projectforge/STATUS.md"]},
+    "documentation": {"status": "in_progress", "evidence": ["docs/V2_ARCHITECTURE.md", "docs/CLAIM_LEDGER.md"]},
+    "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml"]},
+    "domain_validation": {"status": "in_progress", "evidence": ["samples/eval_manifest.jsonl"]}
+  }
+}

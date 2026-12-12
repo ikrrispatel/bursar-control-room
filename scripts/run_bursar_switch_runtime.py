@@ -2,20 +2,38 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.switch_adapter import (
+    AgentRole,
+    CaseCorrelation,
+    MessageType,
+    SenderType,
+    SwitchMessage,
+)
 from app.switch_adapter.runtime import runtime_from_environment
-from app.switch_adapter import AgentRole, CaseCorrelation, MessageType, SenderType, SwitchMessage
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the Bursar agent through the documented Switch event stream.")
-    parser.add_argument("--start-from", default="head", help="Switch event cursor, usually head or a sequence number")
-    parser.add_argument("--post-demo-task", action="store_true", help="Post a synthetic invoice-review task, then wait for a human room event")
-    parser.add_argument("--case-id", default="switch-live-demo", help="Case ID used by --post-demo-task")
+    parser = argparse.ArgumentParser(
+        description="Run the Bursar agent through the documented Switch event stream."
+    )
+    parser.add_argument(
+        "--start-from",
+        default="head",
+        help="Switch event cursor, usually head or a sequence number",
+    )
+    parser.add_argument(
+        "--post-demo-task",
+        action="store_true",
+        help="Post a synthetic invoice-review task, then wait for a human room event",
+    )
+    parser.add_argument(
+        "--case-id", default="switch-live-demo", help="Case ID used by --post-demo-task"
+    )
     args = parser.parse_args()
     try:
         runtime = runtime_from_environment()
@@ -40,12 +58,12 @@ def main() -> int:
                         "mode": "switch_agent_protocol",
                         "agent_name": runtime.adapter.configuration.agent_name,
                     },
-                    timestamp=datetime.now(timezone.utc),
+                    timestamp=datetime.now(UTC),
                 )
             )
             print(f"posted_switch_invoice_review_task={args.case_id}", flush=True)
         result = runtime.run_once(start_from=args.start_from)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - CLI must convert provider failures to safe exit codes
         print(f"Switch Bursar runtime failed safely: {exc}", file=sys.stderr)
         return 1
     finally:
@@ -53,7 +71,9 @@ def main() -> int:
     if result is None:
         print("Switch Bursar runtime ended without a Bursar task")
         return 0
-    print(f"switch_bursar_case={result.case.case_id} status={result.case.status.value} ledger={'created' if result.ledger_entry else 'none'}")
+    print(
+        f"switch_bursar_case={result.case.case_id} status={result.case.status.value} ledger={'created' if result.ledger_entry else 'none'}"
+    )
     return 0
 
 

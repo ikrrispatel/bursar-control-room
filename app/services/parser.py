@@ -11,7 +11,6 @@ from uuid import uuid4
 
 from app.schemas.parsed_document import ParsedDocument
 
-
 RAW_PARSER_DIR = Path("data/processed/parser_raw")
 
 

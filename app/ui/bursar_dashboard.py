@@ -5,11 +5,11 @@ import json
 
 import streamlit as st
 
-from app.bursar.inspection import BursarInspectionService, STATUS_LABELS
+from app.agents import FixtureAgentProvider
+from app.bursar.inspection import BursarInspectionService
 from app.bursar.repository import BursarRepository
 from app.bursar.scenarios import load_scenarios
 from app.bursar.workflow import LocalBursarWorkflowCoordinator
-from app.agents import FixtureAgentProvider
 from app.switch_adapter import LocalFixtureSwitchAdapter
 
 
@@ -90,8 +90,13 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     st.title("Bursar Control Room")
-    st.markdown('<div class="bursar-kicker">Switch room collaboration → deterministic controls → human-owned ledger gate</div>', unsafe_allow_html=True)
-    st.info("Read-only inspection surface. Intake, agent collaboration, and human decisions happen in the Switch-connected Bursar Control Room.")
+    st.markdown(
+        '<div class="bursar-kicker">Switch room collaboration → deterministic controls → human-owned ledger gate</div>',
+        unsafe_allow_html=True,
+    )
+    st.info(
+        "Read-only inspection surface. Intake, agent collaboration, and human decisions happen in the Switch-connected Bursar Control Room."
+    )
     service = load_fixture_inspection()
     cases = service.list_cases().cases
     if not cases:
@@ -99,12 +104,16 @@ def main() -> None:
         return
 
     st.sidebar.header("Guided inspection")
-    st.sidebar.caption("Fixture mode only: deterministic synthetic cases. This view does not claim live document extraction or replay the Switch room.")
+    st.sidebar.caption(
+        "Fixture mode only: deterministic synthetic cases. This view does not claim live document extraction or replay the Switch room."
+    )
     guided = st.sidebar.checkbox("Guided demo mode", value=True)
     selected = st.selectbox(
         "Synthetic case" if guided else "Case",
         cases,
-        format_func=lambda case: f"{escape_dashboard_text(case.case_id)} — {escape_dashboard_text(case.status_label)}",
+        format_func=lambda case: (
+            f"{escape_dashboard_text(case.case_id)} — {escape_dashboard_text(case.status_label)}"
+        ),
     )
     detail = service.case_detail(selected.case_id)
     passport = service.evidence_passport(selected.case_id)
@@ -118,14 +127,35 @@ def main() -> None:
     st.markdown(status_chip_html(selected.status), unsafe_allow_html=True)
     st.subheader("Control path")
     st.caption("The dashboard observes this path; it cannot advance any stage.")
-    stage_tone = "blocked" if selected.status in {"blocked", "needs_evidence", "clarification_requested"} else "ok"
+    stage_tone = (
+        "blocked"
+        if selected.status in {"blocked", "needs_evidence", "clarification_requested"}
+        else "ok"
+    )
     gate_tone = "ok" if decision is not None else "wait"
     ledger_tone = "ok" if ledger is not None else "wait"
     stages = [
-        _stage_html("1 · Intake", "Received", f"{selected.vendor_name or 'Unknown vendor'} · {selected.invoice_number or 'Unknown invoice'}", "ok"),
-        _stage_html("2 · Findings", risk, f"Evidence: {evidence} · {len(service.findings(selected.case_id).findings)} typed findings", stage_tone),
-        _stage_html("3 · Human decision gate", gate, "Finance reviewer required", gate_tone),
-        _stage_html("4 · Simulated ledger", ledger_state, "Only after approve or override", ledger_tone),
+        _stage_html(
+            "1 · Intake",
+            "Received",
+            f"{selected.vendor_name or 'Unknown vendor'} · {selected.invoice_number or 'Unknown invoice'}",
+            "ok",
+        ),
+        _stage_html(
+            "2 · Findings",
+            risk,
+            f"Evidence: {evidence} · {len(service.findings(selected.case_id).findings)} typed findings",
+            stage_tone,
+        ),
+        _stage_html(
+            "3 · Human decision gate", gate, "Finance reviewer required", gate_tone
+        ),
+        _stage_html(
+            "4 · Simulated ledger",
+            ledger_state,
+            "Only after approve or override",
+            ledger_tone,
+        ),
     ]
     for column, stage in zip(st.columns(4), stages):
         with column:
@@ -135,7 +165,9 @@ def main() -> None:
     metric_columns[0].metric("Status", selected.status_label)
     metric_columns[1].metric("Risk", risk)
     metric_columns[2].metric("Evidence", evidence)
-    metric_columns[3].metric("Human owner", decision.actor_id if decision else "Finance reviewer")
+    metric_columns[3].metric(
+        "Human owner", decision.actor_id if decision else "Finance reviewer"
+    )
     metric_columns[4].metric("Ledger", ledger_state)
 
     st.subheader("Case detail")
@@ -147,9 +179,14 @@ def main() -> None:
 
     st.subheader("Evidence passport")
     st.text("Extracted invoice fields")
-    st.code(json.dumps(passport.extracted_invoice_fields, indent=2, default=str), language="json")
+    st.code(
+        json.dumps(passport.extracted_invoice_fields, indent=2, default=str),
+        language="json",
+    )
     for reference in passport.evidence_references:
-        st.text(f"{reference.kind}: {reference.file_name} | SHA-256: {reference.sha256} | {reference.source_location}")
+        st.text(
+            f"{reference.kind}: {reference.file_name} | SHA-256: {reference.sha256} | {reference.source_location}"
+        )
 
     st.subheader("Agent findings")
     for finding in service.findings(selected.case_id).findings:
@@ -163,9 +200,15 @@ def main() -> None:
         st.code(json.dumps(event.payload, indent=2, default=str), language="json")
 
     st.subheader("Human decision")
-    st.code(json.dumps(decision.model_dump(mode="json") if decision else None, indent=2), language="json")
+    st.code(
+        json.dumps(decision.model_dump(mode="json") if decision else None, indent=2),
+        language="json",
+    )
     st.subheader("Simulated ledger result")
-    st.code(json.dumps(ledger.model_dump(mode="json") if ledger else None, indent=2), language="json")
+    st.code(
+        json.dumps(ledger.model_dump(mode="json") if ledger else None, indent=2),
+        language="json",
+    )
 
 
 if __name__ == "__main__":

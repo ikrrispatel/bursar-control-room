@@ -21,7 +21,7 @@ def make_invoice(
         line_items=[
             {
                 "description": "Consulting",
-                "quantity": Decimal("1"),
+                "quantity": Decimal(1),
                 "unit_price": Decimal("100.00"),
                 "line_total": Decimal("100.00"),
             }
@@ -32,7 +32,9 @@ def make_invoice(
     )
 
 
-def make_parsed(confidence: float = 0.95, warnings: list[str] | None = None) -> ParsedDocument:
+def make_parsed(
+    confidence: float = 0.95, warnings: list[str] | None = None
+) -> ParsedDocument:
     return ParsedDocument(
         parser_name="liteparse",
         parser_version="2.2.1",
@@ -57,14 +59,18 @@ def test_missing_invoice_returns_high_severity_error() -> None:
 
 
 def test_missing_po_and_delivery_note() -> None:
-    errors = validate_invoice_business_rules(make_invoice(), [make_parsed()], False, False)
+    errors = validate_invoice_business_rules(
+        make_invoice(), [make_parsed()], False, False
+    )
     codes = {e.code for e in errors}
     assert "missing_po" in codes
     assert "missing_delivery_note" in codes
 
 
 def test_valid_invoice_has_no_errors() -> None:
-    errors = validate_invoice_business_rules(make_invoice(), [make_parsed()], True, True)
+    errors = validate_invoice_business_rules(
+        make_invoice(), [make_parsed()], True, True
+    )
     assert len(errors) == 0
 
 
@@ -77,7 +83,7 @@ def test_missing_vendor_name() -> None:
         line_items=[
             {
                 "description": "Consulting",
-                "quantity": Decimal("1"),
+                "quantity": Decimal(1),
                 "unit_price": Decimal("100.00"),
                 "line_total": Decimal("100.00"),
             }
@@ -144,7 +150,7 @@ def test_multiple_errors_collected() -> None:
         line_items=[
             {
                 "description": "Consulting",
-                "quantity": Decimal("1"),
+                "quantity": Decimal(1),
                 "unit_price": Decimal("100.00"),
                 "line_total": Decimal("100.00"),
             }
@@ -153,7 +159,9 @@ def test_multiple_errors_collected() -> None:
         tax_amount=Decimal("21.00"),
         total_amount=Decimal("121.00"),
     )
-    errors = validate_invoice_business_rules(inv, [make_parsed(confidence=0.5)], False, False)
+    errors = validate_invoice_business_rules(
+        inv, [make_parsed(confidence=0.5)], False, False
+    )
     codes = {e.code for e in errors}
     assert "missing_vendor" in codes
     assert "missing_iban" in codes

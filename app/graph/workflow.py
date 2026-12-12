@@ -4,13 +4,13 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from app.graph.nodes import (
-    ap_agent_orchestration_planning,
-    ai_cost_tracking,
-    ai_governance_check,
     accounting_platform_profile_node,
     accrual_close_planning,
-    approval_routing,
+    ai_cost_tracking,
+    ai_governance_check,
+    ap_agent_orchestration_planning,
     approval_gate,
+    approval_routing,
     automation_readiness_check,
     billing_revenue_planning,
     classify_ap_exceptions,
@@ -29,21 +29,21 @@ from app.graph.nodes import (
     multi_company_controls,
     netsuite_ap_readiness_check,
     normalize_ap_documents,
+    order_to_cash_planning,
     parse_documents_fast_with_liteparse,
-    payment_planning,
     payment_execution_planning,
+    payment_planning,
     po_lifecycle_planning,
     post_to_erp_mock,
+    realtime_ap_visibility_snapshot,
     reconcile_parser_outputs,
     risk_score,
     route_to_docling_if_needed,
     save_uploads,
-    suggest_gl_coding_node,
-    order_to_cash_planning,
     spend_intelligence_analysis,
+    suggest_gl_coding_node,
     validate_business_rules,
     validate_schema,
-    realtime_ap_visibility_snapshot,
     vendor_relationship_planning,
     write_audit_log,
 )
@@ -54,7 +54,9 @@ def build_graph():
     builder = StateGraph(APGraphState)
 
     builder.add_node("save_uploads", save_uploads)
-    builder.add_node("parse_documents_fast_with_liteparse", parse_documents_fast_with_liteparse)
+    builder.add_node(
+        "parse_documents_fast_with_liteparse", parse_documents_fast_with_liteparse
+    )
     builder.add_node("normalize_ap_documents", normalize_ap_documents)
     builder.add_node("validate_schema", validate_schema)
     builder.add_node("validate_business_rules", validate_business_rules)

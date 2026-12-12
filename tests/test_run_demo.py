@@ -1,11 +1,16 @@
-from pathlib import Path
+import argparse
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from scripts.review_card import build_review_card
-from scripts.run_demo import build_markdown_report, write_markdown_report, _normalize_parser_name
+from scripts.run_demo import (
+    _normalize_parser_name,
+    build_markdown_report,
+    write_markdown_report,
+)
 
 
 def test_normalize_parser_name_accepts_docling() -> None:
@@ -14,7 +19,7 @@ def test_normalize_parser_name_accepts_docling() -> None:
 
 
 def test_normalize_parser_name_rejects_unknown_parser() -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(argparse.ArgumentTypeError):
         _normalize_parser_name("unknown")
 
 
@@ -48,7 +53,9 @@ def test_build_markdown_report_includes_run_summary_and_documents() -> None:
 
 def test_write_markdown_report_creates_parent_directory(tmp_path: Path) -> None:
     output_path = tmp_path / "nested" / "report.md"
-    written_path = write_markdown_report({"parsed_documents": []}, "run-123", output_path)
+    written_path = write_markdown_report(
+        {"parsed_documents": []}, "run-123", output_path
+    )
 
     assert written_path == output_path
     assert output_path.exists()
@@ -65,6 +72,7 @@ def test_cli_rejects_unknown_parser() -> None:
             "--parser",
             "unknown",
         ],
+        check=False,
         capture_output=True,
         text=True,
     )

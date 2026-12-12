@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class CaseStatus(StrEnum):
@@ -63,8 +63,11 @@ class HumanDecision(BaseModel):
     occurred_at: datetime = Field(default_factory=utc_now)
 
     @model_validator(mode="after")
-    def validate_reason(self) -> "HumanDecision":
-        if self.action in {DecisionAction.REJECT, DecisionAction.OVERRIDE} and not (self.reason or "").strip():
+    def validate_reason(self) -> HumanDecision:
+        if (
+            self.action in {DecisionAction.REJECT, DecisionAction.OVERRIDE}
+            and not (self.reason or "").strip()
+        ):
             raise ValueError(f"{self.action.value} requires a reason")
         return self
 

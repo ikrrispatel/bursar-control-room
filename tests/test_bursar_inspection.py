@@ -50,7 +50,14 @@ def test_passport_findings_decision_ledger_and_timeline_queries():
     ledger = client.get("/bursar/cases/scenario-clean/ledger")
     timeline = client.get("/bursar/cases/scenario-clean/timeline")
 
-    assert passport.status_code == findings.status_code == decision.status_code == ledger.status_code == timeline.status_code == 200
+    assert (
+        passport.status_code
+        == findings.status_code
+        == decision.status_code
+        == ledger.status_code
+        == timeline.status_code
+        == 200
+    )
     assert passport.json()["passport"]["case_id"] == "scenario-clean"
     assert findings.json()["findings"]
     assert decision.json()["decision"]["action"] == "approve"
@@ -71,7 +78,10 @@ def test_empty_and_missing_case_states():
 def test_status_labels_and_untrusted_text_are_escaped():
     assert BursarInspectionService.status_label("pending_review") == "Ready"
     assert BursarInspectionService.status_label("needs_evidence") == "Needs evidence"
-    assert BursarInspectionService.status_label("approved_with_exception") == "Approved with exception"
+    assert (
+        BursarInspectionService.status_label("approved_with_exception")
+        == "Approved with exception"
+    )
     unsafe = "<script>alert('x')</script> & invoice"
     escaped = escape_dashboard_text(unsafe)
     assert escaped == "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt; &amp; invoice"
@@ -80,7 +90,8 @@ def test_status_labels_and_untrusted_text_are_escaped():
 
 def test_dashboard_has_no_case_mutation_routes():
     assert not any(
-        getattr(route, "path", "").startswith("/bursar") and "POST" in getattr(route, "methods", set())
+        getattr(route, "path", "").startswith("/bursar")
+        and "POST" in getattr(route, "methods", set())
         for route in app.routes
     )
     configure_live_boundary(None)
@@ -92,7 +103,12 @@ def test_dashboard_control_path_summaries_are_read_only_and_understandable():
     assert _evidence_summary(checks) == "Missing"
     assert _human_gate_summary(None) == "Awaiting finance reviewer"
     assert _ledger_summary(None) == "Not created"
-    stage = _stage_html("Human decision gate", "Awaiting finance reviewer", "Finance reviewer required", "wait")
+    stage = _stage_html(
+        "Human decision gate",
+        "Awaiting finance reviewer",
+        "Finance reviewer required",
+        "wait",
+    )
     assert "Human decision gate" in stage
     assert "Awaiting finance reviewer" in stage
     assert "unsafe" not in stage

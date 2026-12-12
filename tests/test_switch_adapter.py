@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -12,7 +12,9 @@ from app.switch_adapter import (
 )
 
 
-def make_agent_message(room_id: str, case_id: str, message_type=MessageType.EXTRACTION_FINDING):
+def make_agent_message(
+    room_id: str, case_id: str, message_type=MessageType.EXTRACTION_FINDING
+):
     return SwitchMessage(
         room_id=room_id,
         case=CaseCorrelation(case_id=case_id, thread_key=f"thread-{case_id}"),
@@ -21,7 +23,7 @@ def make_agent_message(room_id: str, case_id: str, message_type=MessageType.EXTR
         sender_id="extraction-agent",
         agent_role=AgentRole.EXTRACTION_AGENT,
         payload={"field": "invoice_number", "value": "INV-001"},
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 

@@ -7,8 +7,13 @@ from app.services.po_lifecycle import build_po_lifecycle_plan
 
 def test_line_approval_routes_by_gl_cost_center_and_supports_line_edits() -> None:
     result = build_line_approval_plan(
-        uploaded_documents=[{"path": "samples/netsuite_large_lines_excel_invoice.xlsx"}],
-        gl_coding_result={"gl_account": "1600-fixed-assets", "cost_center": "operations"},
+        uploaded_documents=[
+            {"path": "samples/netsuite_large_lines_excel_invoice.xlsx"}
+        ],
+        gl_coding_result={
+            "gl_account": "1600-fixed-assets",
+            "cost_center": "operations",
+        },
         approval_route={"route": "finance_review"},
     )
 
@@ -57,7 +62,10 @@ def test_po_lifecycle_supports_asset_po_creation_approval_and_matching() -> None
 def test_netsuite_readiness_flags_global_non_english_due_diligence() -> None:
     line_plan = build_line_approval_plan(
         uploaded_documents=[{"path": "samples/invoice_006_chinese_netsuite.xlsx"}],
-        gl_coding_result={"gl_account": "6200-cloud-services", "cost_center": "engineering"},
+        gl_coding_result={
+            "gl_account": "6200-cloud-services",
+            "cost_center": "engineering",
+        },
         approval_route={"route": "auto_post"},
     )
     ledger_plan = build_ledger_visibility_plan(
@@ -67,7 +75,10 @@ def test_netsuite_readiness_flags_global_non_english_due_diligence() -> None:
         line_approval_plan=line_plan,
     )
     po_plan = build_po_lifecycle_plan(
-        uploaded_documents=[{"document_type": "invoice"}, {"document_type": "purchase_order"}],
+        uploaded_documents=[
+            {"document_type": "invoice"},
+            {"document_type": "purchase_order"},
+        ],
         match_result={"match_status": "matched"},
         approval_route={"route": "auto_post"},
     )
@@ -82,7 +93,9 @@ def test_netsuite_readiness_flags_global_non_english_due_diligence() -> None:
         po_lifecycle_plan=po_plan,
     )
 
-    requirements = {item["requirement"]: item["status"] for item in result["requirements"]}
+    requirements = {
+        item["requirement"]: item["status"] for item in result["requirements"]
+    }
     assert result["netsuite_profile_status"] == "native_or_partner_ready"
     assert result["global_vendor_profile"] is True
     assert result["non_english_invoice_signal"] is True
@@ -114,7 +127,14 @@ def test_graph_includes_netsuite_ap_control_outputs() -> None:
     )
 
     assert result["accounting_platform_profile"]["selected_platform"] == "netsuite"
-    assert result["line_approval_plan"]["supports_multiple_same_level_approvers"] is True
-    assert result["ledger_visibility_plan"]["paid_status_archive_sync"]["enabled"] is True
+    assert (
+        result["line_approval_plan"]["supports_multiple_same_level_approvers"] is True
+    )
+    assert (
+        result["ledger_visibility_plan"]["paid_status_archive_sync"]["enabled"] is True
+    )
     assert result["po_lifecycle_plan"]["supports_po_creation"] is True
-    assert result["netsuite_ap_readiness"]["invoice_volume_profile"] == "mid_market_300_400_invoices_per_month"
+    assert (
+        result["netsuite_ap_readiness"]["invoice_volume_profile"]
+        == "mid_market_300_400_invoices_per_month"
+    )

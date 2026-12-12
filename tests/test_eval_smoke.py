@@ -36,7 +36,10 @@ def test_sample_manifest_is_valid_jsonl() -> None:
 
 
 def test_sample_manifest_has_real_world_scenarios() -> None:
-    records = [json.loads(line) for line in EVAL_MANIFEST.read_text(encoding="utf-8").splitlines()]
+    records = [
+        json.loads(line)
+        for line in EVAL_MANIFEST.read_text(encoding="utf-8").splitlines()
+    ]
 
     case_ids = [r["case_id"] for r in records]
     assert "invoice_with_po_and_delivery_note" in case_ids

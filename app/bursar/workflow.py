@@ -5,7 +5,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.agents import AgentExtractionInput, AgentProvider
 from app.bursar.checks import FixtureCheckResult, InvoiceIntake, run_fixture_checks
 from app.bursar.decisions import apply_human_decision, create_simulated_ledger_entry
-from app.bursar.models import AgentFinding, AuditEvent, BursarCase, CaseStatus, EvidenceReference, HumanDecision, SimulatedLedgerEntry, utc_now
+from app.bursar.models import (
+    AgentFinding,
+    AuditEvent,
+    BursarCase,
+    CaseStatus,
+    HumanDecision,
+    SimulatedLedgerEntry,
+    utc_now,
+)
 from app.bursar.passport import EvidencePassport
 from app.bursar.repository import BursarRepository
 from app.bursar.timeline import CaseTimelineService
@@ -14,8 +22,8 @@ from app.switch_adapter import (
     CaseCorrelation,
     LocalFixtureSwitchAdapter,
     MessageType,
-    SwitchMessage,
     SwitchAdapter,
+    SwitchMessage,
 )
 
 
@@ -94,7 +102,12 @@ class BursarWorkflowResult(BaseModel):
 class LocalBursarWorkflowCoordinator:
     """Coordinates deterministic Bursar state with a local Switch adapter."""
 
-    def __init__(self, adapter: SwitchAdapter | None = None, agent_provider: AgentProvider | None = None, repository: BursarRepository | None = None) -> None:
+    def __init__(
+        self,
+        adapter: SwitchAdapter | None = None,
+        agent_provider: AgentProvider | None = None,
+        repository: BursarRepository | None = None,
+    ) -> None:
         self.adapter = adapter or LocalFixtureSwitchAdapter()
         self.agent_provider = agent_provider
         self.repository = repository
@@ -117,23 +130,37 @@ class LocalBursarWorkflowCoordinator:
             if passport:
                 self.passports[case.case_id] = passport
                 self.audit_events[case.case_id] = list(passport.audit_events)
-                self.ledger_entries[case.case_id] = passport.simulated_ledger_result if passport.simulated_ledger_result else None
-                self.checks[case.case_id] = FixtureCheckResult.model_validate(passport.check_results)
+                self.ledger_entries[case.case_id] = (
+                    passport.simulated_ledger_result
+                    if passport.simulated_ledger_result
+                    else None
+                )
+                self.checks[case.case_id] = FixtureCheckResult.model_validate(
+                    passport.check_results
+                )
             else:
                 self.audit_events[case.case_id] = []
-            self.messages[case.case_id] = self.repository.list_messages(case.case_id, case.room_id)
+            self.messages[case.case_id] = self.repository.list_messages(
+                case.case_id, case.room_id
+            )
         self.timeline.restore(self.repository.list_all_timeline())
 
-    def start_case(self, intake_message: SwitchMessage, require_posted: bool = True) -> BursarWorkflowResult:
+    def start_case(
+        self, intake_message: SwitchMessage, require_posted: bool = True
+    ) -> BursarWorkflowResult:
         if intake_message.message_type != MessageType.INVOICE_INTAKE:
             raise ValueError("case intake requires an invoice_intake message")
         if intake_message.sender_type.value == "agent":
             raise PermissionError("agents cannot submit case intake")
         if require_posted and not any(
             message.message_id == intake_message.message_id
-            for message in self.adapter.list_case_messages(intake_message.room_id, intake_message.case.case_id)
+            for message in self.adapter.list_case_messages(
+                intake_message.room_id, intake_message.case.case_id
+            )
         ):
-            raise ValueError("case intake message must already be posted in its Switch room")
+            raise ValueError(
+                "case intake message must already be posted in its Switch room"
+            )
         case_id = intake_message.case.case_id
         if case_id in self.cases:
             raise ValueError(f"case already exists: {case_id}")
@@ -157,16 +184,35 @@ class LocalBursarWorkflowCoordinator:
         self.checks[case_id] = checks
         self.audit_events[case_id] = []
         self._persist_message(intake_message)
-        self._append_timeline(case_id, "case_created", intake_message.sender_id, {"intake_message_id": intake_message.message_id})
-        posted = [self._post_ack(case), *self._post_findings(case, checks), self._post_decision_request(case, checks, intake)]
+        self._append_timeline(
+            case_id,
+            "case_created",
+            intake_message.sender_id,
+            {"intake_message_id": intake_message.message_id},
+        )
+        posted = [
+            self._post_ack(case),
+            *self._post_findings(case, checks),
+            self._post_decision_request(case, checks, intake),
+        ]
         self.messages[case_id] = posted
         for message in posted:
             self._persist_message(message)
-            self._append_timeline(case_id, "message_posted", message.sender_id, {"message_id": message.message_id, "message_type": message.message_type.value})
+            self._append_timeline(
+                case_id,
+                "message_posted",
+                message.sender_id,
+                {
+                    "message_id": message.message_id,
+                    "message_type": message.message_type.value,
+                },
+            )
         passport = self._build_passport(case, intake, checks)
         self.passports[case_id] = passport
         self._persist_case_state(case_id)
-        return BursarWorkflowResult(case=case, checks=checks, messages=posted, evidence_passport=passport)
+        return BursarWorkflowResult(
+            case=case, checks=checks, messages=posted, evidence_passport=passport
+        )
 
     def run_scenario(self, fixture):
         from app.bursar.scenarios import evaluate_scenario
@@ -179,7 +225,11 @@ class LocalBursarWorkflowCoordinator:
             raise AssertionError(f"scenario case status mismatch: {fixture.name}")
         if self.agent_provider is not None:
             self.run_extraction_agent(fixture.case_id)
-        command = evaluation.fixture.expected.decision_action + " " + evaluation.fixture.case_id
+        command = (
+            evaluation.fixture.expected.decision_action
+            + " "
+            + evaluation.fixture.case_id
+        )
         if evaluation.fixture.expected.decision_reason:
             command += " " + evaluation.fixture.expected.decision_reason
         return self.decide(command, "finance-fixture"), evaluation
@@ -224,7 +274,15 @@ class LocalBursarWorkflowCoordinator:
         posted = self._post(message)
         self.messages[case_id].append(posted)
         self._persist_message(posted)
-        self._append_timeline(case_id, "message_posted", posted.sender_id, {"message_id": posted.message_id, "message_type": posted.message_type.value})
+        self._append_timeline(
+            case_id,
+            "message_posted",
+            posted.sender_id,
+            {
+                "message_id": posted.message_id,
+                "message_type": posted.message_type.value,
+            },
+        )
         finding = AgentFinding(
             finding_id=f"{case_id}-intake-extraction-agent",
             agent_name="intake_extraction_agent",
@@ -236,19 +294,28 @@ class LocalBursarWorkflowCoordinator:
         )
         updated_passport = self.passports[case_id].model_copy(deep=True)
         updated_passport.agent_findings = [
-            existing for existing in updated_passport.agent_findings if existing.finding_id != finding.finding_id
+            existing
+            for existing in updated_passport.agent_findings
+            if existing.finding_id != finding.finding_id
         ] + [finding]
         self.passports[case_id] = updated_passport
         self._persist_case_state(case_id)
         return self._current_result(case_id)
 
-    def decide(self, command: str, actor_id: str, actor_type: str = "human") -> BursarWorkflowResult:
+    def decide(
+        self, command: str, actor_id: str, actor_type: str = "human"
+    ) -> BursarWorkflowResult:
         parsed = self.adapter.parse_human_command(command, actor_id, actor_type)
         case = self.cases.get(parsed.case_id)
         if case is None:
             raise ValueError(f"unknown case: {parsed.case_id}")
-        if parsed.action == "approve" and case.status in {CaseStatus.BLOCKED, CaseStatus.NEEDS_EVIDENCE}:
-            raise ValueError("blocked or incomplete cases require clarification or override")
+        if parsed.action == "approve" and case.status in {
+            CaseStatus.BLOCKED,
+            CaseStatus.NEEDS_EVIDENCE,
+        }:
+            raise ValueError(
+                "blocked or incomplete cases require clarification or override"
+            )
 
         decision = HumanDecision(
             action=parsed.action,
@@ -258,7 +325,9 @@ class LocalBursarWorkflowCoordinator:
         updated_case, event = apply_human_decision(case, decision)
         self.cases[case.case_id] = updated_case
         self.audit_events[case.case_id].append(event)
-        self._append_timeline(case.case_id, "human_decision", event.actor_id, event.payload)
+        self._append_timeline(
+            case.case_id, "human_decision", event.actor_id, event.payload
+        )
         if self.repository:
             self.repository.save_decision(decision, case.case_id)
             self.repository.save_audit_event(event)
@@ -266,19 +335,44 @@ class LocalBursarWorkflowCoordinator:
         recorded = self._post_decision_recorded(updated_case, decision)
         self.messages[case.case_id].append(recorded)
         self._persist_message(recorded)
-        self._append_timeline(case.case_id, "message_posted", recorded.sender_id, {"message_id": recorded.message_id, "message_type": recorded.message_type.value})
+        self._append_timeline(
+            case.case_id,
+            "message_posted",
+            recorded.sender_id,
+            {
+                "message_id": recorded.message_id,
+                "message_type": recorded.message_type.value,
+            },
+        )
         ledger_entry = None
         if parsed.action in {"approve", "override"}:
-            ledger_entry = create_simulated_ledger_entry(updated_case, self.audit_events[case.case_id])
+            ledger_entry = create_simulated_ledger_entry(
+                updated_case, self.audit_events[case.case_id]
+            )
             self.ledger_entries[case.case_id] = ledger_entry
             ledger_message = self._post_ledger_result(updated_case, ledger_entry)
             self.messages[case.case_id].append(ledger_message)
             if self.repository:
                 self.repository.save_ledger_entry(ledger_entry)
-            self._append_timeline(case.case_id, "ledger_created", ledger_entry.approved_by, {"entry_id": ledger_entry.entry_id})
+            self._append_timeline(
+                case.case_id,
+                "ledger_created",
+                ledger_entry.approved_by,
+                {"entry_id": ledger_entry.entry_id},
+            )
             self._persist_message(ledger_message)
-            self._append_timeline(case.case_id, "message_posted", ledger_message.sender_id, {"message_id": ledger_message.message_id, "message_type": ledger_message.message_type.value})
-        passport = self._build_passport(updated_case, None, self.checks[case.case_id], decision, ledger_entry)
+            self._append_timeline(
+                case.case_id,
+                "message_posted",
+                ledger_message.sender_id,
+                {
+                    "message_id": ledger_message.message_id,
+                    "message_type": ledger_message.message_type.value,
+                },
+            )
+        passport = self._build_passport(
+            updated_case, None, self.checks[case.case_id], decision, ledger_entry
+        )
         self.passports[case.case_id] = passport
         self._persist_case_state(case.case_id)
         return BursarWorkflowResult(
@@ -318,7 +412,11 @@ class LocalBursarWorkflowCoordinator:
         ledger_entry: SimulatedLedgerEntry | None = None,
     ) -> EvidencePassport:
         previous = self.passports.get(case.case_id)
-        references = intake.evidence if intake is not None else (previous.evidence_references if previous else [])
+        references = (
+            intake.evidence
+            if intake is not None
+            else (previous.evidence_references if previous else [])
+        )
         findings = [
             AgentFinding(
                 finding_id=f"{case.case_id}-{finding.finding_type}",
@@ -329,7 +427,13 @@ class LocalBursarWorkflowCoordinator:
                 confidence=1.0,
                 evidence=references,
             )
-            for finding in [checks.extraction, checks.duplicate, checks.evidence, checks.policy, checks.risk]
+            for finding in [
+                checks.extraction,
+                checks.duplicate,
+                checks.evidence,
+                checks.policy,
+                checks.risk,
+            ]
         ]
         if previous:
             findings.extend(
@@ -339,13 +443,19 @@ class LocalBursarWorkflowCoordinator:
             )
         return EvidencePassport(
             case_id=case.case_id,
-            extracted_invoice_fields={"vendor_name": case.vendor_name, "invoice_number": case.invoice_number, "total": case.total, "currency": case.currency},
+            extracted_invoice_fields={
+                "vendor_name": case.vendor_name,
+                "invoice_number": case.invoice_number,
+                "total": case.total,
+                "currency": case.currency,
+            },
             evidence_references=references,
             check_results=checks.model_dump(mode="json"),
             agent_findings=findings,
             human_decision=decision or (previous.human_decision if previous else None),
             audit_events=list(self.audit_events.get(case.case_id, [])),
-            simulated_ledger_result=ledger_entry or (previous.simulated_ledger_result if previous else None),
+            simulated_ledger_result=ledger_entry
+            or (previous.simulated_ledger_result if previous else None),
         )
 
     def _post(self, message: SwitchMessage) -> SwitchMessage:
@@ -355,7 +465,9 @@ class LocalBursarWorkflowCoordinator:
         if self.repository:
             self.repository.save_message(message)
 
-    def _append_timeline(self, case_id: str, event_type: str, actor_id: str, payload: dict) -> None:
+    def _append_timeline(
+        self, case_id: str, event_type: str, actor_id: str, payload: dict
+    ) -> None:
         event = self.timeline.append(case_id, event_type, actor_id, payload)
         if self.repository:
             self.repository.save_timeline_event(event)
@@ -376,10 +488,25 @@ class LocalBursarWorkflowCoordinator:
             amount=str(case.total),
             currency=case.currency,
         )
-        return self._post(self._agent_message(case, MessageType.INTAKE_ACKNOWLEDGEMENT, AgentRole.INTAKE_AGENT, payload))
+        return self._post(
+            self._agent_message(
+                case,
+                MessageType.INTAKE_ACKNOWLEDGEMENT,
+                AgentRole.INTAKE_AGENT,
+                payload,
+            )
+        )
 
-    def _post_findings(self, case: BursarCase, checks: FixtureCheckResult) -> list[SwitchMessage]:
-        findings = [checks.extraction, checks.duplicate, checks.evidence, checks.policy, checks.risk]
+    def _post_findings(
+        self, case: BursarCase, checks: FixtureCheckResult
+    ) -> list[SwitchMessage]:
+        findings = [
+            checks.extraction,
+            checks.duplicate,
+            checks.evidence,
+            checks.policy,
+            checks.risk,
+        ]
         roles = [
             AgentRole.EXTRACTION_AGENT,
             AgentRole.DUPLICATE_AGENT,
@@ -416,7 +543,9 @@ class LocalBursarWorkflowCoordinator:
             for finding, role, message_type in zip(findings, roles, types)
         ]
 
-    def _post_decision_request(self, case: BursarCase, checks: FixtureCheckResult, intake: InvoiceIntake) -> SwitchMessage:
+    def _post_decision_request(
+        self, case: BursarCase, checks: FixtureCheckResult, intake: InvoiceIntake
+    ) -> SwitchMessage:
         findings = [
             FindingPayload(
                 case_id=case.case_id,
@@ -425,13 +554,21 @@ class LocalBursarWorkflowCoordinator:
                 explanation=finding.explanation,
                 evidence=finding.evidence,
             )
-            for finding in [checks.extraction, checks.duplicate, checks.evidence, checks.policy, checks.risk]
+            for finding in [
+                checks.extraction,
+                checks.duplicate,
+                checks.evidence,
+                checks.policy,
+                checks.risk,
+            ]
         ]
         payload = DecisionRequestPayload(
             case_id=case.case_id,
             current_status=case.status.value,
             findings=findings,
-            evidence=[reference.model_dump(mode="json") for reference in intake.evidence],
+            evidence=[
+                reference.model_dump(mode="json") for reference in intake.evidence
+            ],
             allowed_actions=["approve", "reject", "request_clarification", "override"],
             vendor_name=case.vendor_name,
             invoice_number=case.invoice_number,
@@ -450,7 +587,9 @@ class LocalBursarWorkflowCoordinator:
             )
         )
 
-    def _post_decision_recorded(self, case: BursarCase, decision: HumanDecision) -> SwitchMessage:
+    def _post_decision_recorded(
+        self, case: BursarCase, decision: HumanDecision
+    ) -> SwitchMessage:
         payload = DecisionRecordedPayload(
             case_id=case.case_id,
             action=decision.action.value,
@@ -470,7 +609,9 @@ class LocalBursarWorkflowCoordinator:
             )
         )
 
-    def _post_ledger_result(self, case: BursarCase, entry: SimulatedLedgerEntry) -> SwitchMessage:
+    def _post_ledger_result(
+        self, case: BursarCase, entry: SimulatedLedgerEntry
+    ) -> SwitchMessage:
         payload = LedgerResultPayload(
             case_id=case.case_id,
             status="created",
@@ -491,7 +632,13 @@ class LocalBursarWorkflowCoordinator:
             )
         )
 
-    def _agent_message(self, case: BursarCase, message_type: MessageType, role: AgentRole, payload: BaseModel) -> SwitchMessage:
+    def _agent_message(
+        self,
+        case: BursarCase,
+        message_type: MessageType,
+        role: AgentRole,
+        payload: BaseModel,
+    ) -> SwitchMessage:
         return SwitchMessage(
             room_id=case.room_id or "",
             case=CaseCorrelation(case_id=case.case_id),

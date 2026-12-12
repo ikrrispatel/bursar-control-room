@@ -1,0 +1,6 @@
+{
+  "workload": {"iterations": 250, "document": "synthetic text fixture", "workflow": "SQLite durable transitions"},
+  "environment": {"python": "3.13.18", "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O"},
+  "measurements": {"extraction_documents_per_second": 64706.78, "workflow_cases_per_second": 5369.31, "extraction_seconds": 0.003864, "workflow_seconds": 0.046561},
+  "limitations": ["Synthetic text only; no OCR or real PDF latency.", "Single local SQLite process; not a multi-node capacity claim."]
+}

@@ -2,7 +2,12 @@ from app.services.risk import calculate_risk
 
 
 def test_no_issues_returns_low_risk() -> None:
-    result = calculate_risk([], [], {"duplicate_status": "clear"}, {"match_status": "matched", "mismatch_reasons": []})
+    result = calculate_risk(
+        [],
+        [],
+        {"duplicate_status": "clear"},
+        {"match_status": "matched", "mismatch_reasons": []},
+    )
     assert result.risk_level == "low"
     assert result.risk_score == 0.0
     assert result.requires_human_approval is False
@@ -81,7 +86,10 @@ def test_mismatch_reasons_add_25_each() -> None:
         [],
         [],
         {"duplicate_status": "clear"},
-        {"match_status": "mismatch", "mismatch_reasons": ["total_mismatch", "vendor_mismatch"]},
+        {
+            "match_status": "mismatch",
+            "mismatch_reasons": ["total_mismatch", "vendor_mismatch"],
+        },
     )
     assert result.risk_score == 50.0
     assert result.risk_level == "medium"

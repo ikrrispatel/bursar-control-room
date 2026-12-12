@@ -10,8 +10,11 @@ def test_all_scenarios_load_deterministically():
     second = [scenario.model_dump(mode="json") for scenario in load_scenarios()]
     assert first == second
     assert [item["name"] for item in first] == [
-        "clean_invoice", "duplicate_invoice", "missing_evidence",
-        "conflicting_evidence", "human_override",
+        "clean_invoice",
+        "duplicate_invoice",
+        "missing_evidence",
+        "conflicting_evidence",
+        "human_override",
     ]
 
 
@@ -77,15 +80,27 @@ def test_evidence_is_case_scoped_and_timeline_is_ordered():
     coordinator = LocalBursarWorkflowCoordinator()
     clean_result, _ = coordinator.run_scenario(clean)
     duplicate_result, _ = coordinator.run_scenario(duplicate)
-    assert all(ref.case_id == clean.case_id for ref in clean_result.evidence_passport.evidence_references)
-    assert all(ref.case_id == duplicate.case_id for ref in duplicate_result.evidence_passport.evidence_references)
+    assert all(
+        ref.case_id == clean.case_id
+        for ref in clean_result.evidence_passport.evidence_references
+    )
+    assert all(
+        ref.case_id == duplicate.case_id
+        for ref in duplicate_result.evidence_passport.evidence_references
+    )
     clean_events = coordinator.timeline_for_case(clean.case_id)
     duplicate_events = coordinator.timeline_for_case(duplicate.case_id)
-    assert [event.sequence for event in clean_events] == sorted(event.sequence for event in clean_events)
-    assert [event.sequence for event in duplicate_events] == sorted(event.sequence for event in duplicate_events)
+    assert [event.sequence for event in clean_events] == sorted(
+        event.sequence for event in clean_events
+    )
+    assert [event.sequence for event in duplicate_events] == sorted(
+        event.sequence for event in duplicate_events
+    )
     assert all(event.case_id == clean.case_id for event in clean_events)
     assert all(event.case_id == duplicate.case_id for event in duplicate_events)
-    assert {event.case_id for event in clean_events}.isdisjoint({event.case_id for event in duplicate_events})
+    assert {event.case_id for event in clean_events}.isdisjoint(
+        {event.case_id for event in duplicate_events}
+    )
 
 
 def test_cross_case_evidence_reference_is_rejected():
@@ -97,7 +112,9 @@ def test_cross_case_evidence_reference_is_rejected():
     coordinator.start_case(first_evaluation.intake_message)
     second_room = coordinator.adapter.create_room("room-two")
     second_evaluation = evaluate_scenario(second, second_room.room_id)
-    second_evaluation.intake_message.payload["evidence"] = first_evaluation.intake_message.payload["evidence"]
+    second_evaluation.intake_message.payload["evidence"] = (
+        first_evaluation.intake_message.payload["evidence"]
+    )
     coordinator.adapter.post_message(second_evaluation.intake_message)
     with pytest.raises(ValueError, match="another case"):
         coordinator.start_case(second_evaluation.intake_message)

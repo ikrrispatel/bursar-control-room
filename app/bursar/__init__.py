@@ -1,5 +1,6 @@
 """Bursar Control Room domain models and deterministic decision services."""
 
+from app.bursar.checks import InvoiceIntake, run_fixture_checks
 from app.bursar.models import (
     AgentFinding,
     AuditEvent,
@@ -8,26 +9,25 @@ from app.bursar.models import (
     HumanDecision,
     SimulatedLedgerEntry,
 )
-from app.bursar.checks import InvoiceIntake, run_fixture_checks
-from app.bursar.workflow import BursarWorkflowResult, LocalBursarWorkflowCoordinator
 from app.bursar.passport import EvidencePassport
-from app.bursar.timeline import CaseTimelineService, TimelineEvent
 from app.bursar.scenarios import ScenarioFixture, load_scenarios
+from app.bursar.timeline import CaseTimelineService, TimelineEvent
+from app.bursar.workflow import BursarWorkflowResult, LocalBursarWorkflowCoordinator
 
 __all__ = [
     "AgentFinding",
     "AuditEvent",
     "BursarCase",
     "BursarWorkflowResult",
-    "EvidenceReference",
+    "CaseTimelineService",
     "EvidencePassport",
+    "EvidenceReference",
     "HumanDecision",
     "InvoiceIntake",
     "LocalBursarWorkflowCoordinator",
-    "SimulatedLedgerEntry",
-    "CaseTimelineService",
-    "TimelineEvent",
     "ScenarioFixture",
+    "SimulatedLedgerEntry",
+    "TimelineEvent",
     "load_scenarios",
     "run_fixture_checks",
 ]

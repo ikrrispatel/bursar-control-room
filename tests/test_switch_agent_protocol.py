@@ -46,7 +46,9 @@ def test_switch_post_uses_agent_message_endpoint_and_never_mattermost():
         requests.append(request)
         return httpx.Response(200, json={"event_id": "switch-event-1"})
 
-    adapter = SwitchAgentProtocolAdapter(configuration(), httpx.Client(transport=httpx.MockTransport(handler)))
+    adapter = SwitchAgentProtocolAdapter(
+        configuration(), httpx.Client(transport=httpx.MockTransport(handler))
+    )
     posted = adapter.post_message(message())
     assert posted.message_id == "switch-event-1"
     assert requests[0].url.path == "/agents/agent-1/message"
@@ -68,14 +70,18 @@ def test_switch_configuration_defaults_to_bursar_reviewer(monkeypatch):
 
 
 def test_switch_event_stream_parses_domain_message():
-    stream = b"event: message\ndata: {\"type\":\"message\",\"room_id\":\"room-bursar\",\"payload\":{\"body\":\"approve case-1\"}}\n\n"
+    stream = b'event: message\ndata: {"type":"message","room_id":"room-bursar","payload":{"body":"approve case-1"}}\n\n'
     requests = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        return httpx.Response(200, content=stream, headers={"content-type": "text/event-stream"})
+        return httpx.Response(
+            200, content=stream, headers={"content-type": "text/event-stream"}
+        )
 
-    adapter = SwitchAgentProtocolAdapter(configuration(), httpx.Client(transport=httpx.MockTransport(handler)))
+    adapter = SwitchAgentProtocolAdapter(
+        configuration(), httpx.Client(transport=httpx.MockTransport(handler))
+    )
     events = list(adapter.stream_events())
     assert events[0]["payload"]["body"] == "approve case-1"
     assert requests[0].url.params["rooms"] == "room-bursar"
@@ -85,37 +91,70 @@ def test_console_owned_agent_stream_fails_without_taking_over_managed_agent():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             410,
-            json={"detail": "The agents controller no longer serves the agent connection"},
+            json={
+                "detail": "The agents controller no longer serves the agent connection"
+            },
         )
 
     adapter = SwitchAgentProtocolAdapter(
         configuration(),
         httpx.Client(transport=httpx.MockTransport(handler)),
     )
-    with pytest.raises(SwitchAgentTransportError, match="external client connection to the Console-managed agent is unavailable"):
+    with pytest.raises(
+        SwitchAgentTransportError,
+        match="external client connection to the Console-managed agent is unavailable",
+    ):
         list(adapter.stream_events())
 
 
 def test_runtime_processes_switch_intake_and_human_decision():
     adapter = SwitchAgentProtocolAdapter(
         configuration(),
-        httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"event_id": "outbound"}))),
+        httpx.Client(
+            transport=httpx.MockTransport(
+                lambda request: httpx.Response(200, json={"event_id": "outbound"})
+            )
+        ),
     )
-    runtime = SwitchBursarRuntime(adapter, LocalBursarWorkflowCoordinator(adapter, agent_provider=FixtureAgentProvider()))
+    runtime = SwitchBursarRuntime(
+        adapter,
+        LocalBursarWorkflowCoordinator(adapter, agent_provider=FixtureAgentProvider()),
+    )
     payload = {
         "sender": "human-finance",
-        "body": "/bursar intake {\"case_id\":\"case-live\",\"vendor_name\":\"Acme\",\"invoice_number\":\"INV-1\",\"total\":\"10.00\",\"currency\":\"USD\"}",
+        "body": '/bursar intake {"case_id":"case-live","vendor_name":"Acme","invoice_number":"INV-1","total":"10.00","currency":"USD"}',
     }
-    result = runtime.handle_event({"type": "message", "room_id": "room-bursar", "payload": payload})
+    result = runtime.handle_event(
+        {"type": "message", "room_id": "room-bursar", "payload": payload}
+    )
     assert result and result.case.case_id == "case-live"
-    decision = runtime.handle_event({"type": "message", "room_id": "room-bursar", "payload": {"sender": "finance-human", "body": "approve case-live"}})
+    decision = runtime.handle_event(
+        {
+            "type": "message",
+            "room_id": "room-bursar",
+            "payload": {"sender": "finance-human", "body": "approve case-live"},
+        }
+    )
     assert decision and decision.case.status.value == "approved"
 
 
 def test_runtime_ignores_switch_platform_messages():
     adapter = SwitchAgentProtocolAdapter(
         configuration(),
-        httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"event_id": "outbound"}))),
+        httpx.Client(
+            transport=httpx.MockTransport(
+                lambda request: httpx.Response(200, json={"event_id": "outbound"})
+            )
+        ),
     )
     runtime = SwitchBursarRuntime(adapter, LocalBursarWorkflowCoordinator(adapter))
-    assert runtime.handle_event({"type": "message", "room_id": "room-bursar", "payload": {"sender_kind": "platform", "body": "approve case-1"}}) is None
+    assert (
+        runtime.handle_event(
+            {
+                "type": "message",
+                "room_id": "room-bursar",
+                "payload": {"sender_kind": "platform", "body": "approve case-1"},
+            }
+        )
+        is None
+    )

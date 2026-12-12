@@ -23,12 +23,12 @@ class Invoice(StrictBaseModel):
     currency: Currency
     line_items: list[LineItem] = Field(min_length=1)
 
-    subtotal: Decimal = Field(gt=Decimal("0"))
-    tax_amount: Decimal = Field(ge=Decimal("0"))
-    total_amount: Decimal = Field(gt=Decimal("0"))
+    subtotal: Decimal = Field(gt=Decimal(0))
+    tax_amount: Decimal = Field(ge=Decimal(0))
+    total_amount: Decimal = Field(gt=Decimal(0))
 
     @model_validator(mode="after")
-    def validate_dates_and_totals(self) -> "Invoice":
+    def validate_dates_and_totals(self) -> Invoice:
         today = date.today()
 
         if self.issue_date > today:

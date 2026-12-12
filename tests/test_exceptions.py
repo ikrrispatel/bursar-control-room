@@ -17,7 +17,10 @@ def test_classifies_duplicate_and_three_way_match_exceptions() -> None:
     result = classify_exceptions(
         business_rule_errors=[{"code": "missing_delivery_note", "severity": "medium"}],
         duplicate_result={"duplicate_status": "possible_duplicate"},
-        match_result={"match_status": "mismatch", "mismatch_reasons": ["total_mismatch", "delivery_not_complete"]},
+        match_result={
+            "match_status": "mismatch",
+            "mismatch_reasons": ["total_mismatch", "delivery_not_complete"],
+        },
     )
 
     assert result["exception_status"] == "open"

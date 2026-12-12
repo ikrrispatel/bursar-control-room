@@ -72,11 +72,18 @@ def run_fixture_checks(intake: InvoiceIntake) -> FixtureCheckResult:
             else "Required fixture evidence is complete."
         ),
     )
-    policy_status = "conflict" if intake.conflicting_evidence else "warning" if intake.policy_warning else "matched"
+    policy_status = (
+        "conflict"
+        if intake.conflicting_evidence
+        else "warning"
+        if intake.policy_warning
+        else "matched"
+    )
     policy_explanation = (
         f"Conflicting evidence: {', '.join(intake.conflicting_evidence)}."
         if intake.conflicting_evidence
-        else intake.policy_warning or "Purchase-order and delivery fixture checks match."
+        else intake.policy_warning
+        or "Purchase-order and delivery fixture checks match."
     )
     policy = FixtureFinding(
         finding_type="policy_matching",
@@ -86,7 +93,15 @@ def run_fixture_checks(intake: InvoiceIntake) -> FixtureCheckResult:
 
     blocked = bool(intake.duplicate_of or intake.conflicting_evidence)
     needs_evidence = bool(intake.missing_evidence)
-    risk_status = "blocked" if blocked else "needs_evidence" if needs_evidence else "warning" if intake.policy_warning else "clear"
+    risk_status = (
+        "blocked"
+        if blocked
+        else "needs_evidence"
+        if needs_evidence
+        else "warning"
+        if intake.policy_warning
+        else "clear"
+    )
     risk = FixtureFinding(
         finding_type="risk_summary",
         status=risk_status,
@@ -98,7 +113,13 @@ def run_fixture_checks(intake: InvoiceIntake) -> FixtureCheckResult:
             else intake.policy_warning or "Fixture checks are clear for human review."
         ),
     )
-    current_status = "blocked" if blocked else "needs_evidence" if needs_evidence else "pending_review"
+    current_status = (
+        "blocked"
+        if blocked
+        else "needs_evidence"
+        if needs_evidence
+        else "pending_review"
+    )
     return FixtureCheckResult(
         extraction=extraction,
         duplicate=duplicate,

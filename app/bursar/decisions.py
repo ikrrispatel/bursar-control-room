@@ -12,7 +12,6 @@ from app.bursar.models import (
     utc_now,
 )
 
-
 TERMINAL_STATUSES = {
     CaseStatus.APPROVED,
     CaseStatus.REJECTED,
@@ -71,7 +70,9 @@ def create_simulated_ledger_entry(
     if actor_type == "agent":
         raise PermissionError("agents cannot create simulated ledger entries")
     if actor_type != "system":
-        raise PermissionError("only the deterministic ledger service may create ledger entries")
+        raise PermissionError(
+            "only the deterministic ledger service may create ledger entries"
+        )
     eligible = [
         event
         for event in audit_events
@@ -89,7 +90,9 @@ def create_simulated_ledger_entry(
         raise ValueError("case is not approved for simulated ledger entry")
     event = eligible[-1]
     if case.total is None or case.currency is None:
-        raise ValueError("case total and currency are required for simulated ledger entry")
+        raise ValueError(
+            "case total and currency are required for simulated ledger entry"
+        )
     return SimulatedLedgerEntry(
         entry_id=str(uuid4()),
         case_id=case.case_id,

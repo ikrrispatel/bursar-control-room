@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from app.schemas.invoice import Invoice
 from app.schemas.parsed_document import ParsedDocument
 
-
 IBAN_RE = re.compile(r"^[A-Z]{2}[0-9A-Z]{13,32}$")
 VAT_RE = re.compile(r"^[A-Z]{2}[0-9A-Z]{8,12}$")
 
@@ -36,7 +35,9 @@ def validate_invoice_business_rules(
         ]
 
     if not has_purchase_order:
-        errors.append(BusinessRuleError("missing_po", "Invoice has no matching PO.", "medium"))
+        errors.append(
+            BusinessRuleError("missing_po", "Invoice has no matching PO.", "medium")
+        )
 
     if not has_delivery_note:
         errors.append(
@@ -48,20 +49,38 @@ def validate_invoice_business_rules(
         )
 
     if not invoice.vendor.name:
-        errors.append(BusinessRuleError("missing_vendor", "Vendor name is missing.", "high"))
+        errors.append(
+            BusinessRuleError("missing_vendor", "Vendor name is missing.", "high")
+        )
 
     if not invoice.vendor.iban:
-        errors.append(BusinessRuleError("missing_iban", "Vendor IBAN is missing.", "medium"))
+        errors.append(
+            BusinessRuleError("missing_iban", "Vendor IBAN is missing.", "medium")
+        )
     elif not IBAN_RE.match(invoice.vendor.iban.replace(" ", "").upper()):
-        errors.append(BusinessRuleError("invalid_iban", "Vendor IBAN format looks invalid.", "high"))
+        errors.append(
+            BusinessRuleError(
+                "invalid_iban", "Vendor IBAN format looks invalid.", "high"
+            )
+        )
 
     if not invoice.vendor.vat_number:
-        errors.append(BusinessRuleError("missing_vat", "Vendor VAT number is missing.", "medium"))
+        errors.append(
+            BusinessRuleError("missing_vat", "Vendor VAT number is missing.", "medium")
+        )
     elif not VAT_RE.match(invoice.vendor.vat_number.replace(" ", "").upper()):
-        errors.append(BusinessRuleError("invalid_vat", "Vendor VAT format looks invalid.", "medium"))
+        errors.append(
+            BusinessRuleError(
+                "invalid_vat", "Vendor VAT format looks invalid.", "medium"
+            )
+        )
 
     if any(doc.confidence < 0.75 for doc in parsed_documents):
-        errors.append(BusinessRuleError("low_parser_confidence", "Parser confidence is low.", "medium"))
+        errors.append(
+            BusinessRuleError(
+                "low_parser_confidence", "Parser confidence is low.", "medium"
+            )
+        )
 
     if any("handwriting" in doc.warnings for doc in parsed_documents):
         errors.append(

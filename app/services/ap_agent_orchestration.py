@@ -44,8 +44,15 @@ def build_ap_agent_orchestration(
     ]
 
     blocked = [
-        agent for agent in agents
-        if agent.get("status") in {"blocked", "blocked_for_fraud_review", "blocked_until_final_approval", "needs_review"}
+        agent
+        for agent in agents
+        if agent.get("status")
+        in {
+            "blocked",
+            "blocked_for_fraud_review",
+            "blocked_until_final_approval",
+            "needs_review",
+        }
     ]
 
     return {

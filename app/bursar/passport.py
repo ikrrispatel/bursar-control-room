@@ -4,7 +4,13 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.bursar.models import AgentFinding, AuditEvent, HumanDecision, EvidenceReference, SimulatedLedgerEntry
+from app.bursar.models import (
+    AgentFinding,
+    AuditEvent,
+    EvidenceReference,
+    HumanDecision,
+    SimulatedLedgerEntry,
+)
 
 
 class EvidencePassport(BaseModel):

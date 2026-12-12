@@ -17,8 +17,12 @@ from app.switch_adapter.mattermost_relay import MattermostBursarRelay
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the Console-compatible Bursar Mattermost relay.")
-    parser.add_argument("--once", action="store_true", help="poll the configured room once")
+    parser = argparse.ArgumentParser(
+        description="Run the Console-compatible Bursar Mattermost relay."
+    )
+    parser.add_argument(
+        "--once", action="store_true", help="poll the configured room once"
+    )
     parser.add_argument("--poll-seconds", type=float, default=2.0)
     parser.add_argument("--max-idle-seconds", type=float, default=300.0)
     parser.add_argument(
@@ -32,7 +36,11 @@ def main() -> int:
     try:
         configuration = MattermostRelayConfiguration.from_env()
         adapter = MattermostSwitchAdapter(configuration)
-        room = adapter.create_room(configuration.channel_name or configuration.channel_id or "Bursar Control Room")
+        room = adapter.create_room(
+            configuration.channel_name
+            or configuration.channel_id
+            or "Bursar Control Room"
+        )
         repository = BursarRepository.from_environment_optional()
         try:
             provider = ModelAgentProvider(ModelConfiguration.from_env())
@@ -49,8 +57,13 @@ def main() -> int:
         while True:
             result = relay.poll_once()
             if result is not None:
-                print(f"bursar_case={result.case.case_id} status={result.case.status.value} ledger={'created' if result.ledger_entry else 'none'}")
-                terminal = result.ledger_entry is not None or result.case.status.value == "rejected"
+                print(
+                    f"bursar_case={result.case.case_id} status={result.case.status.value} ledger={'created' if result.ledger_entry else 'none'}"
+                )
+                terminal = (
+                    result.ledger_entry is not None
+                    or result.case.status.value == "rejected"
+                )
                 if not args.until_terminal or terminal:
                     return 0
             if args.once or time.monotonic() - started >= args.max_idle_seconds:
@@ -60,7 +73,7 @@ def main() -> int:
     except (ValueError, TypeError) as exc:
         print(f"Bursar Mattermost relay cannot start safely: {exc}", file=sys.stderr)
         return 2
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - CLI must convert provider failures to safe exit codes
         print(f"Bursar Mattermost relay failed safely: {exc}", file=sys.stderr)
         return 1
     finally:

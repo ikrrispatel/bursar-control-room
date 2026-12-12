@@ -33,7 +33,9 @@ def main() -> None:
     if args.po:
         uploaded_documents.append({"path": args.po, "document_type": "purchase_order"})
     if args.delivery_note:
-        uploaded_documents.append({"path": args.delivery_note, "document_type": "delivery_note"})
+        uploaded_documents.append(
+            {"path": args.delivery_note, "document_type": "delivery_note"}
+        )
 
     result = build_graph().invoke(
         {
@@ -56,7 +58,11 @@ def build_review_card(result: dict[str, Any], run_id: str) -> str:
     fraud_result = result.get("fraud_result") or {}
 
     final_status = "requires_approval" if "__interrupt__" in result else "completed"
-    erp_status = "not_posted" if "__interrupt__" in result else erp_result.get("status", "not_posted")
+    erp_status = (
+        "not_posted"
+        if "__interrupt__" in result
+        else erp_result.get("status", "not_posted")
+    )
     exception_count = len(exception_result.get("exceptions") or [])
 
     rows = [
@@ -64,7 +70,10 @@ def build_review_card(result: dict[str, Any], run_id: str) -> str:
         ("Final status", final_status),
         ("Risk", result.get("risk_level", "unknown")),
         ("Match status", match_result.get("match_status", "unknown")),
-        ("Mismatch reasons", ", ".join(match_result.get("mismatch_reasons") or []) or "none"),
+        (
+            "Mismatch reasons",
+            ", ".join(match_result.get("mismatch_reasons") or []) or "none",
+        ),
         ("Duplicate/fraud signals", str(fraud_result.get("signal_count", 0))),
         ("Open exceptions", str(exception_count)),
         ("Approval route", approval_route.get("route", "unknown")),

@@ -58,4 +58,5 @@ workspaces
 .codex
 .agents
 AGENTS.md
+.serena/
 /data

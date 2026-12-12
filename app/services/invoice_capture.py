@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 CAPTURE_CHANNELS = {
     "email": ("email", "inbox", "imap", "gmail", "outlook"),
     "supplier_portal": ("portal", "supplier_portal", "vendor_portal"),
@@ -10,7 +9,11 @@ CAPTURE_CHANNELS = {
 }
 
 
-def build_invoice_capture_plan(uploaded_documents: list[dict], parser_route: list[dict], parser_warnings: list[dict]) -> dict:
+def build_invoice_capture_plan(
+    uploaded_documents: list[dict],
+    parser_route: list[dict],
+    parser_warnings: list[dict],
+) -> dict:
     evidence = " ".join(
         f"{document.get('filename', '')} {document.get('path', '')}".lower()
         for document in uploaded_documents
@@ -26,7 +29,9 @@ def build_invoice_capture_plan(uploaded_documents: list[dict], parser_route: lis
     connected_channels = [
         {
             "channel": channel,
-            "status": "connected" if channel == "manual_upload" else "connector_planned",
+            "status": "connected"
+            if channel == "manual_upload"
+            else "connector_planned",
             "agent": f"{channel}_capture_agent",
         }
         for channel in detected_channels

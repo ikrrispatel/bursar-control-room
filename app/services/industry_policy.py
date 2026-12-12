@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 INDUSTRY_RULES = {
     "manufacturing": {
         "valuation_policy": "inventory_receipt_required",
@@ -30,7 +29,9 @@ INDUSTRY_RULES = {
 }
 
 
-def apply_industry_policy(uploaded_documents: list[dict], gl_coding_result: dict) -> dict:
+def apply_industry_policy(
+    uploaded_documents: list[dict], gl_coding_result: dict
+) -> dict:
     evidence = " ".join(
         str(document.get("filename") or document.get("path") or "")
         for document in uploaded_documents

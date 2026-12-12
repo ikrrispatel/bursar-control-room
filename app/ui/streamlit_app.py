@@ -10,7 +10,6 @@ import streamlit as st
 from app.graph.workflow import build_graph
 from scripts.run_demo import build_markdown_report
 
-
 st.set_page_config(
     page_title="Invoice-to-Pay Agent",
     page_icon="I2P",
@@ -20,7 +19,9 @@ st.set_page_config(
 
 def main() -> None:
     st.title("Invoice-to-Pay Agent")
-    st.caption("Upload invoice support, run the AP controls graph, and review the posting decision.")
+    st.caption(
+        "Upload invoice support, run the AP controls graph, and review the posting decision."
+    )
 
     with st.sidebar:
         parser_name = st.selectbox("Parser", ["liteparse", "docling"], index=0)
@@ -48,9 +49,13 @@ def main() -> None:
     delivery_file = st.file_uploader("Delivery note PDF", type=["pdf"])
 
     with st.expander("Use local sample paths"):
-        invoice_path = st.text_input("Invoice path", value=sample_paths.get("invoice", ""))
+        invoice_path = st.text_input(
+            "Invoice path", value=sample_paths.get("invoice", "")
+        )
         po_path = st.text_input("PO path", value=sample_paths.get("po", ""))
-        delivery_path = st.text_input("Delivery note path", value=sample_paths.get("delivery_note", ""))
+        delivery_path = st.text_input(
+            "Delivery note path", value=sample_paths.get("delivery_note", "")
+        )
 
     if st.button("Run AP review", type="primary"):
         uploaded_documents = _build_uploaded_documents(
@@ -109,7 +114,9 @@ def _build_uploaded_documents(
     return documents
 
 
-def _run_graph(uploaded_documents: list[dict[str, str]], parser_name: str) -> dict[str, Any]:
+def _run_graph(
+    uploaded_documents: list[dict[str, str]], parser_name: str
+) -> dict[str, Any]:
     run_id = str(uuid4())
     graph = build_graph()
     result = graph.invoke(
@@ -125,7 +132,11 @@ def _run_graph(uploaded_documents: list[dict[str, str]], parser_name: str) -> di
 
 def _render_result(result: dict[str, Any], run_id: str) -> None:
     final_status = "requires_approval" if "__interrupt__" in result else "completed"
-    erp_status = "not_posted" if "__interrupt__" in result else (result.get("erp_result") or {}).get("status")
+    erp_status = (
+        "not_posted"
+        if "__interrupt__" in result
+        else (result.get("erp_result") or {}).get("status")
+    )
     exception_result = result.get("exception_result") or {}
     match_result = result.get("match_result") or {}
     approval_route = result.get("approval_route") or {}

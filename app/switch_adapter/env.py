@@ -4,7 +4,6 @@ import os
 import re
 from pathlib import Path
 
-
 _ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
@@ -29,5 +28,9 @@ def load_env_file(path: str | Path) -> bool:
 
 
 def load_project_env(project_root: str | Path | None = None) -> bool:
-    root = Path(project_root) if project_root is not None else Path(__file__).resolve().parents[2]
+    root = (
+        Path(project_root)
+        if project_root is not None
+        else Path(__file__).resolve().parents[2]
+    )
     return load_env_file(root / ".env")

@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import Command, interrupt
+from langgraph.types import Command
 
 from app.graph.nodes import approval_gate
 from app.graph.state import APGraphState
@@ -21,9 +21,18 @@ def test_clean_auto_post_path(graph) -> None:
         {
             "run_id": run_id,
             "uploaded_documents": [
-                {"path": "samples/invoice_001_canada_post_sample.pdf", "document_type": "invoice"},
-                {"path": "samples/purchase_order_001_polychemtex.pdf", "document_type": "purchase_order"},
-                {"path": "samples/delivery_note_001_bunker_receipt.pdf", "document_type": "delivery_note"},
+                {
+                    "path": "samples/invoice_001_canada_post_sample.pdf",
+                    "document_type": "invoice",
+                },
+                {
+                    "path": "samples/purchase_order_001_polychemtex.pdf",
+                    "document_type": "purchase_order",
+                },
+                {
+                    "path": "samples/delivery_note_001_bunker_receipt.pdf",
+                    "document_type": "delivery_note",
+                },
             ],
         },
         config={"configurable": {"thread_id": run_id}},
@@ -41,9 +50,15 @@ def test_clean_auto_post_path(graph) -> None:
     assert result["erp_sync_plan"]["sync_status"] == "ready"
     assert result["kpi_snapshot"]["touchless_rate"] == 1.0
     assert result["ai_governance_result"]["governance_status"] == "ready"
-    assert result["automation_readiness"]["recommended_autonomy_level"] == "auto_process_with_audit"
+    assert (
+        result["automation_readiness"]["recommended_autonomy_level"]
+        == "auto_process_with_audit"
+    )
     assert result["ai_cost_snapshot"]["budget_category"] == "ai_automation_usage"
-    assert result["accounting_platform_profile"]["selected_platform"] == "generic_cloud_erp"
+    assert (
+        result["accounting_platform_profile"]["selected_platform"]
+        == "generic_cloud_erp"
+    )
     assert result["multi_company_result"]["control_status"] == "ready"
     assert result["industry_policy_result"]["policy_status"] == "ready"
     assert result["finance_agent_plan"]["agent_plan_status"] == "ready"
@@ -55,9 +70,18 @@ def test_all_nodes_executed(graph) -> None:
         {
             "run_id": run_id,
             "uploaded_documents": [
-                {"path": "samples/invoice_001_canada_post_sample.pdf", "document_type": "invoice"},
-                {"path": "samples/purchase_order_001_polychemtex.pdf", "document_type": "purchase_order"},
-                {"path": "samples/delivery_note_001_bunker_receipt.pdf", "document_type": "delivery_note"},
+                {
+                    "path": "samples/invoice_001_canada_post_sample.pdf",
+                    "document_type": "invoice",
+                },
+                {
+                    "path": "samples/purchase_order_001_polychemtex.pdf",
+                    "document_type": "purchase_order",
+                },
+                {
+                    "path": "samples/delivery_note_001_bunker_receipt.pdf",
+                    "document_type": "delivery_note",
+                },
             ],
         },
         config={"configurable": {"thread_id": run_id}},
@@ -114,14 +138,23 @@ def test_human_approval_resume() -> None:
         "risk_level": "medium",
         "risk_score": 30.0,
         "risk_reasons": ["missing_po"],
-        "match_result": {"match_status": "mismatch", "mismatch_reasons": ["total_mismatch"]},
-        "duplicate_result": {"duplicate_status": "possible_duplicate", "duplicate_candidates": []},
+        "match_result": {
+            "match_status": "mismatch",
+            "mismatch_reasons": ["total_mismatch"],
+        },
+        "duplicate_result": {
+            "duplicate_status": "possible_duplicate",
+            "duplicate_candidates": [],
+        },
     }
 
     first_result = graph.invoke(state, config=config)
     assert "__interrupt__" in first_result
 
-    result = graph.invoke(Command(resume={"status": "approved", "approved_by": "approver@corp.com"}), config=config)
+    result = graph.invoke(
+        Command(resume={"status": "approved", "approved_by": "approver@corp.com"}),
+        config=config,
+    )
     assert result["approval"]["status"] == "approved"
     assert result["erp_result"]["status"] == "posted"
 
@@ -149,12 +182,18 @@ def test_rejected_resume() -> None:
         "risk_score": 85.0,
         "risk_reasons": ["confirmed_duplicate"],
         "match_result": {"match_status": "mismatch", "mismatch_reasons": []},
-        "duplicate_result": {"duplicate_status": "confirmed_duplicate", "duplicate_candidates": []},
+        "duplicate_result": {
+            "duplicate_status": "confirmed_duplicate",
+            "duplicate_candidates": [],
+        },
     }
 
     first_result = graph.invoke(state, config=config)
     assert "__interrupt__" in first_result
 
-    result = graph.invoke(Command(resume={"status": "rejected", "approved_by": "approver@corp.com"}), config=config)
+    result = graph.invoke(
+        Command(resume={"status": "rejected", "approved_by": "approver@corp.com"}),
+        config=config,
+    )
     assert result["approval"]["status"] == "rejected"
     assert result["erp_result"]["status"] == "not_posted"

@@ -97,9 +97,9 @@ def test_csv_has_header_and_is_deterministic(tmp_path: Path) -> None:
     assert out2.exists(), "CSV file must be created"
 
     # --- Assert determinism ------------------------------------------------
-    assert out1.read_text(encoding="utf-8") == out2.read_text(
-        encoding="utf-8"
-    ), "Two runs with identical data must produce identical CSV"
+    assert out1.read_text(encoding="utf-8") == out2.read_text(encoding="utf-8"), (
+        "Two runs with identical data must produce identical CSV"
+    )
 
     # --- Assert header -----------------------------------------------------
     content = out1.read_text(encoding="utf-8")
@@ -152,7 +152,9 @@ def test_csv_contains_all_expected_fields(tmp_path: Path) -> None:
         if not any(k.startswith(key) for k in actual_keys):
             # If it has no nested children, it should appear verbatim
             # (e.g. empty list -> JSON "[]")
-            assert key in actual_keys, f"Expected key {key!r} not found in {sorted(actual_keys)}"
+            assert key in actual_keys, (
+                f"Expected key {key!r} not found in {sorted(actual_keys)}"
+            )
 
 
 def test_csv_preserves_list_data_as_json(tmp_path: Path) -> None:

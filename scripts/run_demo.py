@@ -37,7 +37,9 @@ def main() -> None:
     if args.po:
         uploaded_documents.append({"path": args.po, "document_type": "purchase_order"})
     if args.delivery_note:
-        uploaded_documents.append({"path": args.delivery_note, "document_type": "delivery_note"})
+        uploaded_documents.append(
+            {"path": args.delivery_note, "document_type": "delivery_note"}
+        )
 
     result = graph.invoke(
         {
@@ -103,7 +105,11 @@ def write_markdown_report(
 
 def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     final_status = "requires_approval" if "__interrupt__" in result else "completed"
-    erp_status = "not_posted" if "__interrupt__" in result else (result.get("erp_result") or {}).get("status")
+    erp_status = (
+        "not_posted"
+        if "__interrupt__" in result
+        else (result.get("erp_result") or {}).get("status")
+    )
     parser_routes = result.get("parser_route") or []
     parsed_documents = result.get("parsed_documents") or []
     parser_warnings = result.get("parser_warnings") or []
@@ -117,7 +123,7 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
         f"- Final status: `{final_status}`",
         f"- Risk level: `{result.get('risk_level')}`",
         f"- ERP status: `{erp_status}`",
-        f"- Audit log: `data/processed/audit.jsonl`",
+        "- Audit log: `data/processed/audit.jsonl`",
         "",
         "## Parser Route",
         "",
@@ -125,7 +131,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
 
     if parser_routes:
         for route in parser_routes:
-            lines.append(f"- Parser: `{route.get('parser')}`; reason: `{route.get('reason')}`")
+            lines.append(
+                f"- Parser: `{route.get('parser')}`; reason: `{route.get('reason')}`"
+            )
     else:
         lines.append("- Parser route was not recorded.")
 
@@ -160,7 +168,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     capture = result.get("invoice_capture_plan") or {}
     if capture:
         lines.append(f"- Status: `{capture.get('capture_status')}`")
-        lines.append(f"- Detected channels: `{', '.join(capture.get('detected_channels', []))}`")
+        lines.append(
+            f"- Detected channels: `{', '.join(capture.get('detected_channels', []))}`"
+        )
         lines.append(f"- Warnings count: `{capture.get('warnings_count')}`")
         coverage = capture.get("coverage") or {}
         lines.append(f"- Email capture: `{coverage.get('email')}`")
@@ -183,7 +193,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     exception_result = result.get("exception_result") or {}
     exceptions = exception_result.get("exceptions") or []
     lines.append(f"- Status: `{exception_result.get('exception_status', 'unknown')}`")
-    lines.append(f"- Highest severity: `{exception_result.get('highest_severity', 'unknown')}`")
+    lines.append(
+        f"- Highest severity: `{exception_result.get('highest_severity', 'unknown')}`"
+    )
     if exceptions:
         for item in exceptions:
             lines.append(
@@ -234,7 +246,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if compliance:
         lines.append(f"- Status: `{compliance.get('compliance_status')}`")
         lines.append(f"- Retention class: `{compliance.get('retention_class')}`")
-        lines.append(f"- Sensitive data: `{', '.join(compliance.get('sensitive_data_classes', []))}`")
+        lines.append(
+            f"- Sensitive data: `{', '.join(compliance.get('sensitive_data_classes', []))}`"
+        )
         for control in compliance.get("controls", []):
             lines.append(f"- `{control.get('control')}`: `{control.get('status')}`")
     else:
@@ -246,7 +260,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if payment_plan:
         lines.append(f"- Status: `{payment_plan.get('payment_status')}`")
         lines.append(f"- Recommendation: `{payment_plan.get('recommendation')}`")
-        lines.append(f"- Target payment date: `{payment_plan.get('target_payment_date')}`")
+        lines.append(
+            f"- Target payment date: `{payment_plan.get('target_payment_date')}`"
+        )
         lines.append(f"- Cashflow bucket: `{payment_plan.get('cashflow_bucket')}`")
     else:
         lines.append("- Payment plan was not calculated.")
@@ -256,10 +272,16 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     payment_execution = result.get("payment_execution_plan") or {}
     if payment_execution:
         lines.append(f"- Status: `{payment_execution.get('payment_execution_status')}`")
-        lines.append(f"- One-click approval enabled: `{payment_execution.get('one_click_approval_enabled')}`")
-        lines.append(f"- Payment run ready: `{payment_execution.get('payment_run_ready')}`")
+        lines.append(
+            f"- One-click approval enabled: `{payment_execution.get('one_click_approval_enabled')}`"
+        )
+        lines.append(
+            f"- Payment run ready: `{payment_execution.get('payment_run_ready')}`"
+        )
         lines.append(f"- Sync target: `{payment_execution.get('sync_target')}`")
-        lines.append(f"- Target payment date: `{payment_execution.get('target_payment_date')}`")
+        lines.append(
+            f"- Target payment date: `{payment_execution.get('target_payment_date')}`"
+        )
     else:
         lines.append("- Payment execution planning was not calculated.")
     lines.append("")
@@ -267,9 +289,15 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     lines.extend(["## Vendor Relationship", ""])
     vendor_relationship = result.get("vendor_relationship_plan") or {}
     if vendor_relationship:
-        lines.append(f"- Status: `{vendor_relationship.get('vendor_relationship_status')}`")
-        lines.append(f"- Next action: `{vendor_relationship.get('next_vendor_action')}`")
-        lines.append(f"- Late payment risk: `{vendor_relationship.get('late_payment_risk')}`")
+        lines.append(
+            f"- Status: `{vendor_relationship.get('vendor_relationship_status')}`"
+        )
+        lines.append(
+            f"- Next action: `{vendor_relationship.get('next_vendor_action')}`"
+        )
+        lines.append(
+            f"- Late payment risk: `{vendor_relationship.get('late_payment_risk')}`"
+        )
         reply_agent = vendor_relationship.get("supplier_reply_agent") or {}
         lines.append(f"- Supplier reply agent: `{reply_agent.get('enabled')}`")
     else:
@@ -282,7 +310,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
         lines.append(f"- Target system: `{erp_sync.get('target_system')}`")
         lines.append(f"- Sync status: `{erp_sync.get('sync_status')}`")
         lines.append(f"- Integration mode: `{erp_sync.get('integration_mode')}`")
-        lines.append(f"- Single source of truth: `{erp_sync.get('single_source_of_truth')}`")
+        lines.append(
+            f"- Single source of truth: `{erp_sync.get('single_source_of_truth')}`"
+        )
     else:
         lines.append("- ERP sync plan was not calculated.")
     lines.append("")
@@ -293,7 +323,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
         lines.append(f"- Selected platform: `{platform.get('selected_platform')}`")
         lines.append(f"- Connector style: `{platform.get('connector_style')}`")
         lines.append(f"- Target market: `{platform.get('target_market')}`")
-        lines.append(f"- Supported platforms: `{', '.join(platform.get('supported_platforms', []))}`")
+        lines.append(
+            f"- Supported platforms: `{', '.join(platform.get('supported_platforms', []))}`"
+        )
     else:
         lines.append("- Accounting platform profile was not calculated.")
     lines.append("")
@@ -303,14 +335,22 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if line_approval:
         lines.append(f"- Status: `{line_approval.get('line_approval_status')}`")
         lines.append(f"- Routing basis: `{line_approval.get('routing_basis')}`")
-        lines.append(f"- Multiple same-level approvers: `{line_approval.get('supports_multiple_same_level_approvers')}`")
-        lines.append(f"- Manual line split supported: `{line_approval.get('manual_line_split_supported')}`")
-        lines.append(f"- Excel import recommended: `{line_approval.get('excel_import_recommended')}`")
+        lines.append(
+            f"- Multiple same-level approvers: `{line_approval.get('supports_multiple_same_level_approvers')}`"
+        )
+        lines.append(
+            f"- Manual line split supported: `{line_approval.get('manual_line_split_supported')}`"
+        )
+        lines.append(
+            f"- Excel import recommended: `{line_approval.get('excel_import_recommended')}`"
+        )
         dimensions = line_approval.get("dimensions") or {}
         lines.append(f"- GL account: `{dimensions.get('gl_account')}`")
         lines.append(f"- Cost center: `{dimensions.get('cost_center')}`")
         for approver in line_approval.get("approver_chain", []):
-            lines.append(f"- Step `{approver.get('step')}`: `{approver.get('role')}` (`{approver.get('status')}`)")
+            lines.append(
+                f"- Step `{approver.get('step')}`: `{approver.get('role')}` (`{approver.get('status')}`)"
+            )
     else:
         lines.append("- Line-level approval planning was not calculated.")
     lines.append("")
@@ -319,11 +359,17 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     po_lifecycle = result.get("po_lifecycle_plan") or {}
     if po_lifecycle:
         lines.append(f"- Status: `{po_lifecycle.get('po_lifecycle_status')}`")
-        lines.append(f"- PO creation supported: `{po_lifecycle.get('supports_po_creation')}`")
-        lines.append(f"- PO approval supported: `{po_lifecycle.get('supports_po_approval')}`")
+        lines.append(
+            f"- PO creation supported: `{po_lifecycle.get('supports_po_creation')}`"
+        )
+        lines.append(
+            f"- PO approval supported: `{po_lifecycle.get('supports_po_approval')}`"
+        )
         lines.append(f"- Purchase type: `{po_lifecycle.get('purchase_type')}`")
         lines.append(f"- Matching mode: `{po_lifecycle.get('matching_mode')}`")
-        lines.append(f"- Inbound shipment review: `{po_lifecycle.get('inbound_shipment_review')}`")
+        lines.append(
+            f"- Inbound shipment review: `{po_lifecycle.get('inbound_shipment_review')}`"
+        )
         lines.append(f"- Next action: `{po_lifecycle.get('next_action')}`")
     else:
         lines.append("- PO lifecycle planning was not calculated.")
@@ -333,11 +379,19 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     ledger = result.get("ledger_visibility_plan") or {}
     if ledger:
         lines.append(f"- Status: `{ledger.get('ledger_visibility_status')}`")
-        lines.append(f"- Visible before final approval: `{ledger.get('visible_in_ledger_before_final_approval')}`")
-        lines.append(f"- Vendor line blocked for payment: `{ledger.get('vendor_line_blocked_for_payment')}`")
-        lines.append(f"- Payment release condition: `{ledger.get('payment_release_condition')}`")
+        lines.append(
+            f"- Visible before final approval: `{ledger.get('visible_in_ledger_before_final_approval')}`"
+        )
+        lines.append(
+            f"- Vendor line blocked for payment: `{ledger.get('vendor_line_blocked_for_payment')}`"
+        )
+        lines.append(
+            f"- Payment release condition: `{ledger.get('payment_release_condition')}`"
+        )
         archive = ledger.get("paid_status_archive_sync") or {}
-        lines.append(f"- Paid-status archive sync: `{archive.get('enabled')}` from `{archive.get('source')}`")
+        lines.append(
+            f"- Paid-status archive sync: `{archive.get('enabled')}` from `{archive.get('source')}`"
+        )
         edit_sync = ledger.get("line_edit_sync") or {}
         lines.append(f"- Line edit sync target: `{edit_sync.get('sync_target')}`")
     else:
@@ -349,12 +403,20 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if netsuite:
         lines.append(f"- Status: `{netsuite.get('netsuite_profile_status')}`")
         lines.append(f"- Selected platform: `{netsuite.get('selected_platform')}`")
-        lines.append(f"- Invoice volume profile: `{netsuite.get('invoice_volume_profile')}`")
-        lines.append(f"- Global vendor profile: `{netsuite.get('global_vendor_profile')}`")
-        lines.append(f"- Non-English invoice signal: `{netsuite.get('non_english_invoice_signal')}`")
+        lines.append(
+            f"- Invoice volume profile: `{netsuite.get('invoice_volume_profile')}`"
+        )
+        lines.append(
+            f"- Global vendor profile: `{netsuite.get('global_vendor_profile')}`"
+        )
+        lines.append(
+            f"- Non-English invoice signal: `{netsuite.get('non_english_invoice_signal')}`"
+        )
         lines.append(f"- Readiness score: `{netsuite.get('readiness_score')}`")
         for requirement in netsuite.get("requirements", []):
-            lines.append(f"- `{requirement.get('requirement')}`: `{requirement.get('status')}`")
+            lines.append(
+                f"- `{requirement.get('requirement')}`: `{requirement.get('status')}`"
+            )
     else:
         lines.append("- NetSuite AP readiness was not calculated.")
     lines.append("")
@@ -364,8 +426,12 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if multi_company:
         lines.append(f"- Entity code: `{multi_company.get('entity_code')}`")
         lines.append(f"- Control status: `{multi_company.get('control_status')}`")
-        lines.append(f"- Accountant collaboration: `{multi_company.get('accountant_collaboration_enabled')}`")
-        lines.append(f"- Intercompany review required: `{multi_company.get('intercompany_review_required')}`")
+        lines.append(
+            f"- Accountant collaboration: `{multi_company.get('accountant_collaboration_enabled')}`"
+        )
+        lines.append(
+            f"- Intercompany review required: `{multi_company.get('intercompany_review_required')}`"
+        )
     else:
         lines.append("- Multi-company controls were not calculated.")
     lines.append("")
@@ -400,7 +466,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
         lines.append(f"- SLA hours: `{o2c.get('sla_hours')}`")
         lines.append(f"- Target system: `{o2c.get('target_system')}`")
         for item in o2c.get("managed_work_items", []):
-            lines.append(f"- `{item.get('queue')}`: `{item.get('status')}` via `{item.get('owner_agent')}`")
+            lines.append(
+                f"- `{item.get('queue')}`: `{item.get('status')}` via `{item.get('owner_agent')}`"
+            )
     else:
         lines.append("- Order-to-cash planning was not calculated.")
     lines.append("")
@@ -426,7 +494,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
         lines.append(f"- Category: `{spend.get('category')}`")
         lines.append(f"- Opportunity count: `{spend.get('opportunity_count')}`")
         for item in spend.get("opportunities", []):
-            lines.append(f"- `{item.get('type')}` ({item.get('severity')}): {item.get('recommendation')}")
+            lines.append(
+                f"- `{item.get('type')}` ({item.get('severity')}): {item.get('recommendation')}"
+            )
     else:
         lines.append("- Spend intelligence was not calculated.")
     lines.append("")
@@ -447,11 +517,15 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     einvoicing = result.get("einvoicing_compliance_plan") or {}
     if einvoicing:
         lines.append(f"- Status: `{einvoicing.get('einvoicing_status')}`")
-        lines.append(f"- Jurisdiction signal: `{einvoicing.get('jurisdiction_signal')}`")
+        lines.append(
+            f"- Jurisdiction signal: `{einvoicing.get('jurisdiction_signal')}`"
+        )
         lines.append(f"- Target platform: `{einvoicing.get('target_platform')}`")
         lines.append(f"- VAT policy: `{einvoicing.get('vat_policy')}`")
         for requirement in einvoicing.get("requirements", []):
-            lines.append(f"- `{requirement.get('requirement')}`: `{requirement.get('status')}`")
+            lines.append(
+                f"- `{requirement.get('requirement')}`: `{requirement.get('status')}`"
+            )
     else:
         lines.append("- E-invoicing compliance planning was not calculated.")
     lines.append("")
@@ -461,7 +535,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if kpis:
         lines.append(f"- Touchless rate: `{kpis.get('touchless_rate')}`")
         lines.append(f"- Exception rate: `{kpis.get('exception_rate')}`")
-        lines.append(f"- On-time payment candidate: `{kpis.get('on_time_payment_candidate')}`")
+        lines.append(
+            f"- On-time payment candidate: `{kpis.get('on_time_payment_candidate')}`"
+        )
         lines.append(f"- Cycle status: `{kpis.get('cycle_status')}`")
     else:
         lines.append("- KPI snapshot was not calculated.")
@@ -472,10 +548,18 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if visibility:
         volume = visibility.get("invoice_volume_capacity") or {}
         lines.append(f"- Status: `{visibility.get('visibility_status')}`")
-        lines.append(f"- Cash flow visibility: `{visibility.get('cash_flow_visibility')}`")
-        lines.append(f"- Current batch invoice count: `{volume.get('current_batch_invoice_count')}`")
-        lines.append(f"- Scale signal: `{volume.get('scale_without_headcount_signal')}`")
-        lines.append(f"- Open exception count: `{visibility.get('open_exception_count')}`")
+        lines.append(
+            f"- Cash flow visibility: `{visibility.get('cash_flow_visibility')}`"
+        )
+        lines.append(
+            f"- Current batch invoice count: `{volume.get('current_batch_invoice_count')}`"
+        )
+        lines.append(
+            f"- Scale signal: `{volume.get('scale_without_headcount_signal')}`"
+        )
+        lines.append(
+            f"- Open exception count: `{visibility.get('open_exception_count')}`"
+        )
         lines.append(f"- Payment run ready: `{visibility.get('payment_run_ready')}`")
     else:
         lines.append("- Real-time AP visibility was not calculated.")
@@ -486,9 +570,13 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     if orchestration:
         lines.append(f"- Status: `{orchestration.get('agent_orchestration_status')}`")
         lines.append(f"- Autonomy level: `{orchestration.get('autonomy_level')}`")
-        lines.append(f"- Blocked agents: `{', '.join(orchestration.get('blocked_agents', [])) or 'none'}`")
+        lines.append(
+            f"- Blocked agents: `{', '.join(orchestration.get('blocked_agents', [])) or 'none'}`"
+        )
         for agent in orchestration.get("agents", []):
-            lines.append(f"- `{agent.get('agent')}`: `{agent.get('status')}` -> `{agent.get('handoff')}`")
+            lines.append(
+                f"- `{agent.get('agent')}`: `{agent.get('status')}` -> `{agent.get('handoff')}`"
+            )
     else:
         lines.append("- AP agent orchestration was not calculated.")
     lines.append("")
@@ -499,7 +587,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
         lines.append(f"- Status: `{governance.get('governance_status')}`")
         lines.append(f"- Adoption stage: `{governance.get('adoption_stage')}`")
         lines.append(f"- Shadow AI policy: `{governance.get('shadow_ai_policy')}`")
-        lines.append(f"- Unapproved tools: `{', '.join(governance.get('unapproved_tools', [])) or 'none'}`")
+        lines.append(
+            f"- Unapproved tools: `{', '.join(governance.get('unapproved_tools', [])) or 'none'}`"
+        )
         for guardrail in governance.get("guardrails", []):
             lines.append(f"- `{guardrail.get('control')}`: `{guardrail.get('status')}`")
     else:
@@ -510,10 +600,18 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     readiness = result.get("automation_readiness") or {}
     if readiness:
         process_profile = readiness.get("process_profile") or {}
-        lines.append(f"- Recommended autonomy: `{readiness.get('recommended_autonomy_level')}`")
-        lines.append(f"- Human oversight required: `{readiness.get('requires_human_oversight')}`")
-        lines.append(f"- Error recoverability: `{process_profile.get('error_recoverability')}`")
-        lines.append(f"- Blocked actions: `{', '.join(readiness.get('blocked_actions', [])) or 'none'}`")
+        lines.append(
+            f"- Recommended autonomy: `{readiness.get('recommended_autonomy_level')}`"
+        )
+        lines.append(
+            f"- Human oversight required: `{readiness.get('requires_human_oversight')}`"
+        )
+        lines.append(
+            f"- Error recoverability: `{process_profile.get('error_recoverability')}`"
+        )
+        lines.append(
+            f"- Blocked actions: `{', '.join(readiness.get('blocked_actions', [])) or 'none'}`"
+        )
     else:
         lines.append("- Automation readiness was not calculated.")
     lines.append("")
@@ -522,7 +620,9 @@ def build_markdown_report(result: dict[str, Any], run_id: str) -> str:
     ai_cost = result.get("ai_cost_snapshot") or {}
     if ai_cost:
         lines.append(f"- Budget category: `{ai_cost.get('budget_category')}`")
-        lines.append(f"- Estimated input tokens: `{ai_cost.get('estimated_input_tokens')}`")
+        lines.append(
+            f"- Estimated input tokens: `{ai_cost.get('estimated_input_tokens')}`"
+        )
         lines.append(f"- Estimated cost USD: `{ai_cost.get('estimated_cost_usd')}`")
         lines.append(f"- Cost policy: `{ai_cost.get('cost_policy')}`")
     else:

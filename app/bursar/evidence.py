@@ -14,7 +14,9 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def evidence_reference(case_id: str, kind: str, path: Path, source_location: str | None = None) -> EvidenceReference:
+def evidence_reference(
+    case_id: str, kind: str, path: Path, source_location: str | None = None
+) -> EvidenceReference:
     if not path.is_file():
         raise FileNotFoundError(path)
     return EvidenceReference(

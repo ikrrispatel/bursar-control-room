@@ -17,12 +17,18 @@ def evaluate_multi_company_controls(
     elif "us" in evidence or "usd" in evidence:
         entity = "us_entity"
 
-    supports_multi_company = bool(accounting_platform_profile.get("supports_multi_company"))
+    supports_multi_company = bool(
+        accounting_platform_profile.get("supports_multi_company")
+    )
     return {
         "entity_code": entity,
         "intercompany_review_required": "intercompany" in evidence,
-        "accountant_collaboration_enabled": bool(accounting_platform_profile.get("supports_accountant_collaboration")),
+        "accountant_collaboration_enabled": bool(
+            accounting_platform_profile.get("supports_accountant_collaboration")
+        ),
         "multi_company_supported": supports_multi_company,
-        "control_status": "ready" if supports_multi_company or entity == "default_entity" else "review",
+        "control_status": "ready"
+        if supports_multi_company or entity == "default_entity"
+        else "review",
         "consolidation_note": "Entity, tax, and dimensions should remain explicit for group reporting.",
     }

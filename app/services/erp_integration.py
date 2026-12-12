@@ -46,7 +46,9 @@ def build_erp_sync_plan(
             "po_lifecycle_status": po_lifecycle.get("po_lifecycle_status"),
             "payment_hold_until_final_approval": True,
         },
-        "sync_status": "ready" if compliance_result.get("compliance_status") != "blocked" else "blocked",
+        "sync_status": "ready"
+        if compliance_result.get("compliance_status") != "blocked"
+        else "blocked",
         "single_source_of_truth": True,
         "connector_contract": platform.get("connector_contract", {}),
     }

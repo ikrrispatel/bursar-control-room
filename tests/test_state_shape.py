@@ -1,5 +1,3 @@
-from typing import Any
-
 from app.graph.state import APGraphState
 
 
@@ -33,7 +31,9 @@ def test_state_accepts_optional_fields() -> None:
         "compliance_result": {"compliance_status": "ready"},
         "payment_plan": {"payment_status": "scheduled"},
         "ai_governance_result": {"governance_status": "ready"},
-        "automation_readiness": {"recommended_autonomy_level": "auto_process_with_audit"},
+        "automation_readiness": {
+            "recommended_autonomy_level": "auto_process_with_audit"
+        },
         "ai_cost_snapshot": {"estimated_input_tokens": 100},
         "risk_level": "low",
         "risk_score": 0.0,

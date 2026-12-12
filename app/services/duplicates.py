@@ -41,7 +41,9 @@ def check_duplicate(
     candidates: list[DuplicateCandidate] = []
 
     for old in seen:
-        vendor_score = fuzz.token_sort_ratio(vendor_name.upper(), old["vendor_name"].upper())
+        vendor_score = fuzz.token_sort_ratio(
+            vendor_name.upper(), old["vendor_name"].upper()
+        )
 
         if vendor_score >= 90 and invoice_number == old["invoice_number"]:
             candidates.append(

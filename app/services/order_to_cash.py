@@ -43,6 +43,8 @@ def build_order_to_cash_plan(
         "o2c_status": "ready",
         "service_mode": service_mode,
         "sla_hours": sla_hours,
-        "target_system": accounting_platform_profile.get("selected_platform", "cloud_erp"),
+        "target_system": accounting_platform_profile.get(
+            "selected_platform", "cloud_erp"
+        ),
         "managed_work_items": work_items,
     }

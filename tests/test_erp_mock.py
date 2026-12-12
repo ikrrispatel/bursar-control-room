@@ -103,7 +103,10 @@ def test_total_mismatch_requires_approval() -> None:
         approval=None,
         risk_level="low",
         duplicate_result={"duplicate_status": "clear"},
-        match_result={"match_status": "mismatch", "mismatch_reasons": ["total_mismatch"]},
+        match_result={
+            "match_status": "mismatch",
+            "mismatch_reasons": ["total_mismatch"],
+        },
         validation_errors=[],
         business_rule_errors=[],
     )
@@ -117,7 +120,10 @@ def test_total_mismatch_with_approval_passes() -> None:
         approval={"status": "approved"},
         risk_level="low",
         duplicate_result={"duplicate_status": "clear"},
-        match_result={"match_status": "mismatch", "mismatch_reasons": ["total_mismatch"]},
+        match_result={
+            "match_status": "mismatch",
+            "mismatch_reasons": ["total_mismatch"],
+        },
         validation_errors=[],
         business_rule_errors=[],
     )

@@ -18,7 +18,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 # region FUNC__flatten
 
 
@@ -45,7 +44,9 @@ def _flatten(
         if isinstance(value, dict):
             items.update(_flatten(value, new_key, sep=sep))
         elif isinstance(value, list):
-            items[new_key] = json.dumps(value, sort_keys=True, default=str, ensure_ascii=False)
+            items[new_key] = json.dumps(
+                value, sort_keys=True, default=str, ensure_ascii=False
+            )
         elif value is None:
             items[new_key] = ""
         else:
