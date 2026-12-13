@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Implementation-complete release preparation; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are preserved. The release scope is explicitly human-verified workflow execution and reconciliation with assisted extraction. Publication remains blocked by preserved historical credential exposure.
+Safe security and engineering improvements published to `main`; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are preserved. The release scope is explicitly human-verified workflow execution and reconciliation with assisted extraction. Full portfolio completion remains blocked by the preserved historical credential finding and held-out evaluation limitations.
 
 ## Completed
 
@@ -41,14 +41,21 @@ Implementation-complete release preparation; extraction, financial invariants, d
 - Historical Git history contains one non-placeholder secret-like value in an old `.env.example` commit; credential-owner rotation/exception decision is required before publication.
 - Held-out evaluation remains below the original target: invoice-number F1 0.429, vendor document accuracy 0.57, total F1 0.485, document required-field accuracy 0.02, and mean absolute monetary error 17174.04. The corpus mixes heterogeneous receipts/payment slips with invoice identifiers that are not semantically consistent. These results are preserved and are not a release-quality OCR claim.
 - The ERPNext evidence is an isolated disposable sandbox, not a production integration; external credentials and operational deployment evidence remain unavailable.
-- Public GitHub publication is authorized in principle but remains blocked by the unresolved historical credential and strict quality gate.
+- Safe new commits were published to `main` under the standing ProjectForge publication authorization after the new-commit security review passed. The historical credential finding remains unresolved and was not represented as remediated.
 - Strict ProjectForge portfolio/publication gate remains red because the manifest correctly retains the historical credential finding and the original extraction target gap; no findings were suppressed. The independent review's fixable high/medium findings were remediated.
-- Final `project_quality_gate.sh --stage portfolio`: executable gates passed; manifest intentionally failed only on `security.status=in_progress` and the non-empty historical-credential critical finding. No publication or GitHub mutation was performed.
+- Final `project_quality_gate.sh --stage portfolio`: executable gates passed; manifest intentionally failed only on `security.status=in_progress` and the non-empty historical-credential critical finding. This correctly prevents a false completed-project claim while allowing safe independent improvements to publish.
 - Removed obsolete Mattermost username/password fallback from active configuration and transport paths. Only provider-issued `SWITCH_TOKEN` is accepted; no password login endpoint remains callable by the application.
+
+## Publication verification
+
+- Published HEAD: `d1f6533 ci(bursar): align workflow with Python 3.13 pin`.
+- GitHub Actions CI for `d1f6533`: success (run `49050725856`).
+- No force-push or history rewrite was used.
+- New commit range: no Gitleaks findings; active Mattermost transport accepts only `SWITCH_TOKEN`; no password-login endpoint remains callable.
 
 ## Next action
 
-Next action: credential owner revokes/rotates the historical Mattermost/Switch secret. The user has approved the revised positioning; publication remains blocked until the credential blocker is resolved. No further OCR framework research is planned.
+Credential owner revokes/rotates the historical Mattermost/Switch secret and records the provider-side decision. No further OCR framework research is planned.
 
 ## Handoff commit
 

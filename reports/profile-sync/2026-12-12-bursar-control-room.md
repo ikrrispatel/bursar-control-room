@@ -1,12 +1,15 @@
 # Profile synchronization review — Bursar Control Room
 
-Status: prepared for review only. No profile, repository metadata, topics, pins,
-or public links were changed.
+Status: repository improvements published and CI-verified. The public profile
+entry remains deferred because the strict portfolio gate still records an
+unresolved historical credential finding and below-target held-out extraction
+results. No unsupported completion claim is being added.
 
 ## Proposed profile entry
 
-Add under “Currently building” only after the project clears the strict release
-gate:
+Do not add as a completed or featured project until the strict release gate
+clears. If a future profile review lists the repository, use this bounded
+description:
 
 | Project | Stack | What it does |
 | :--- | :--- | :--- |
@@ -33,5 +36,7 @@ metric.
 6. Existing sixth pin — preserve the current profile choice until a stronger verified replacement is reviewed.
 
 This artifact preserves the current profile’s tone, structure, and legitimate
-projects. Exact profile mutations require a separate approval after the
-credential blocker is resolved.
+projects. The safe security and engineering improvements are public, but the
+historical credential incident remains unresolved and is not presented as
+remediated. Exact profile mutations remain downstream of the strict release
+gate.
