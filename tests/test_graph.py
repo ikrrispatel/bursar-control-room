@@ -160,6 +160,8 @@ def test_human_approval_resume() -> None:
                     "total": "10.00",
                     "currency": "USD",
                     "reviewer_note": "Verified against source document.",
+                    "reviewer_id": "approver@corp.com",
+                    "evidence_references": ["source.pdf:p1"],
                 },
             }
         ),
@@ -168,6 +170,21 @@ def test_human_approval_resume() -> None:
     assert result["approval"]["status"] == "approved"
     assert result["erp_result"]["status"] == "not_posted"
     assert result["erp_result"]["rejection_reason"] == "extraction_incomplete"
+
+
+def test_sqlite_checkpoint_survives_graph_reconstruction(tmp_path) -> None:
+    run_id = str(uuid4())
+    checkpoint_path = tmp_path / "checkpoints.sqlite"
+    first_graph = build_graph(checkpoint_path=checkpoint_path)
+    first_graph.invoke(
+        {"run_id": run_id, "uploaded_documents": []},
+        config={"configurable": {"thread_id": run_id}},
+    )
+
+    second_graph = build_graph(checkpoint_path=checkpoint_path)
+    snapshot = second_graph.get_state({"configurable": {"thread_id": run_id}})
+    assert snapshot.values["run_id"] == run_id
+    assert snapshot.next == ("approval_gate",)
 
 
 def test_rejected_resume() -> None:

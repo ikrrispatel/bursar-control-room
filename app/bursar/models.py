@@ -60,6 +60,7 @@ class HumanDecision(BaseModel):
     actor_id: str = Field(min_length=1)
     actor_role: str = Field(default="finance_reviewer", min_length=1)
     reason: str | None = None
+    verification: dict[str, Any] | None = None
     occurred_at: datetime = Field(default_factory=utc_now)
 
     @model_validator(mode="after")

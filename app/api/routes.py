@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import os
 import shutil
 from decimal import Decimal
 from pathlib import Path
@@ -23,6 +25,7 @@ from app.bursar.inspection import (
 from app.bursar.repository import BursarRepository
 from app.bursar.workflow import LocalBursarWorkflowCoordinator
 from app.graph.workflow import build_graph
+from app.services.audit_chain import verify_chain
 from app.switch_adapter import SwitchMessage
 from app.switch_adapter.boundary import (
     LiveMattermostBursarBoundary,
@@ -45,6 +48,9 @@ ALLOWED_UPLOAD_TYPES = {
 
 RUNS: dict[str, dict] = {}
 RUN_GRAPHS: dict[str, object] = {}
+CHECKPOINT_PATH = Path(
+    os.getenv("BURSAR_CHECKPOINT_PATH", "data/processed/bursar-checkpoints.sqlite")
+)
 LIVE_BURSAR_BOUNDARY: LiveMattermostBursarBoundary | None = None
 BURSAR_REPOSITORY = BursarRepository.from_environment_optional()
 BURSAR_COORDINATOR = LocalBursarWorkflowCoordinator(repository=BURSAR_REPOSITORY)
@@ -58,6 +64,9 @@ class HumanVerificationSubmission(BaseModel):
     total: Decimal
     currency: str = Field(min_length=3, max_length=3)
     reviewer_note: str = Field(min_length=1)
+    reviewer_id: str | None = None
+    evidence_references: list[str] = Field(min_length=1)
+    correction_reason: str | None = None
 
 
 @public_router.get("/health")
@@ -195,7 +204,7 @@ async def create_run(files: list[UploadFile] = File(...)) -> dict:  # noqa: B008
                 }
             )
 
-        graph = build_graph()
+        graph = build_graph(checkpoint_path=CHECKPOINT_PATH)
         result = graph.invoke(
             {"run_id": run_id, "uploaded_documents": uploaded_documents},
             config={"configurable": {"thread_id": run_id}},
@@ -241,9 +250,14 @@ def approve_run(
         {
             "status": "approved",
             "approved_by": principal.actor_id,
-            "verification": verification.model_dump(mode="json")
-            if verification
-            else None,
+            "verification": (
+                {
+                    **verification.model_dump(mode="json"),
+                    "reviewer_id": principal.actor_id,
+                }
+                if verification
+                else None
+            ),
         },
     )
 
@@ -264,21 +278,34 @@ def get_audit(run_id: str) -> dict:
     if not audit_path.exists():
         return {"run_id": run_id, "events": []}
 
+    lines = [line for line in audit_path.read_text(encoding="utf-8").splitlines() if line]
+    parsed = [json.loads(line) for line in lines]
     events = [
-        line
-        for line in audit_path.read_text(encoding="utf-8").splitlines()
-        if f'"run_id": "{run_id}"' in line
+        line for line, event in zip(lines, parsed) if event.get("run_id") == run_id
     ]
-    return {"run_id": run_id, "events": events}
+    return {
+        "run_id": run_id,
+        "events": events,
+        "chain_valid": verify_chain(parsed),
+    }
 
 
 def _resume_run(run_id: str, approval: dict) -> dict:
-    graph = RUN_GRAPHS.get(run_id)
-    if graph is None:
-        return {"run_id": run_id, "status": "not_found"}
+    graph = RUN_GRAPHS.get(run_id) or build_graph(checkpoint_path=CHECKPOINT_PATH)
+    RUN_GRAPHS[run_id] = graph
 
-    current = RUNS.get(run_id, {})
-    if "__interrupt__" not in current:
+    current = RUNS.get(run_id)
+    snapshot = (
+        graph.get_state({"configurable": {"thread_id": run_id}})
+        if hasattr(graph, "get_state")
+        else None
+    )
+    if current is None:
+        current = snapshot.values if snapshot else {}
+    next_nodes = getattr(snapshot, "next", ()) if snapshot else ()
+    if not current and not next_nodes:
+        return {"run_id": run_id, "status": "not_found"}
+    if "__interrupt__" not in current and not next_nodes:
         return {
             "run_id": run_id,
             "status": "not_waiting_for_approval",

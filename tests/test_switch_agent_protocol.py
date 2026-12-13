@@ -132,7 +132,10 @@ def test_runtime_processes_switch_intake_and_human_decision():
         {
             "type": "message",
             "room_id": "room-bursar",
-            "payload": {"sender": "finance-human", "body": "approve case-live"},
+                "payload": {
+                    "sender": "finance-human",
+                    "body": 'approve case-live {"vendor_name":"Acme","invoice_number":"INV-1","total":"10.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["intake:case-live"]}',
+                },
         }
     )
     assert decision and decision.case.status.value == "approved"

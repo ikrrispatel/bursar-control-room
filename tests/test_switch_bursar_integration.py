@@ -65,9 +65,17 @@ def test_mocked_live_message_to_decision_flow_posts_back_to_mattermost():
     intake = evaluate_scenario(load_scenarios()[0], "channel-1").intake_message
 
     initial = boundary.receive_message(intake)
+    with pytest.raises(ValueError, match="JSON verification payload"):
+        boundary.receive_command(
+            SwitchCommandRequest(
+                room_id="channel-1", command="approve scenario-clean", actor_id="finance-1"
+            )
+        )
     final = boundary.receive_command(
         SwitchCommandRequest(
-            room_id="channel-1", command="approve scenario-clean", actor_id="finance-1"
+            room_id="channel-1",
+            command='approve scenario-clean {"vendor_name":"Acme Supplies","invoice_number":"INV-001","total":"110.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["invoice.pdf:p1"]}',
+            actor_id="finance-1",
         )
     )
 
@@ -99,7 +107,7 @@ def test_api_boundary_validates_room_and_routes_local_offline_flow():
             "/switch/commands",
             json={
                 "room_id": room.room_id,
-                "command": "approve scenario-clean",
+                "command": 'approve scenario-clean {"vendor_name":"Acme Supplies","invoice_number":"INV-001","total":"110.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["invoice.pdf:p1"]}',
                 "actor_id": "finance-1",
             },
         )

@@ -17,7 +17,9 @@ class AccountingErrorClass(StrEnum):
 class PostingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    idempotency_key: str = Field(min_length=8)
+    idempotency_key: str = Field(
+        min_length=8, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    )
     invoice_number: str = Field(min_length=1)
     vendor: str = Field(min_length=1)
     amount: Decimal = Field(gt=0)

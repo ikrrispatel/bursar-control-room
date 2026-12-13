@@ -106,6 +106,7 @@ class HumanCommand(BaseModel):
     actor_id: str = Field(min_length=1)
     actor_type: Literal["human"] = "human"
     reason: str | None = None
+    verification: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def validate_reason(self) -> HumanCommand:

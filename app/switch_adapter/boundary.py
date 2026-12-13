@@ -85,8 +85,13 @@ class LiveMattermostBursarBoundary:
             raise ValueError("unknown Bursar case")
         if case.room_id != request.room_id:
             raise ValueError("command targets a different room")
+        if parsed.action in {"approve", "override"} and parsed.verification is None:
+            raise ValueError(
+                "approval requires a JSON verification payload with corrected fields, evidence, and note"
+            )
         return self.coordinator.decide(
-            request.command, request.actor_id, request.actor_type
+            request.command, request.actor_id, request.actor_type,
+            verification=parsed.verification,
         )
 
     def _validate_room(self, room_id: str) -> None:

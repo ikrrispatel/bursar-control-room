@@ -88,7 +88,7 @@ def test_clean_invoice_relay_routes_intake_approve_and_ledger():
             "id": "human-approve",
             "channel_id": ROOM,
             "user_id": "finance-reviewer",
-            "message": "approve relay-clean",
+            "message": 'approve relay-clean {"vendor_name":"Acme","invoice_number":"INV-RELAY-1","total":"10.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["intake:relay-clean"]}',
         }
     )
     final = relay.poll_once()
@@ -115,7 +115,7 @@ def approval_post(case_id: str = "relay-clean", post_id: str = "human-approve") 
         "id": post_id,
         "channel_id": ROOM,
         "user_id": "finance-reviewer",
-        "message": f"approve {case_id}",
+        "message": f'approve {case_id} {{"vendor_name":"Acme","invoice_number":"INV-RELAY-1","total":"10.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["intake:{case_id}"]}}',
     }
 
 
@@ -179,7 +179,7 @@ def test_relay_rejects_wrong_room_missing_actor_and_agent_posts():
                 "id": "wrong",
                 "channel_id": "other",
                 "user_id": "human",
-                "message": "approve relay-clean",
+                "message": 'approve relay-clean {"vendor_name":"Acme","invoice_number":"INV-RELAY-1","total":"10.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["intake:relay-clean"]}',
             }
         )
     with pytest.raises(ValueError, match="missing caller identity"):
@@ -188,7 +188,7 @@ def test_relay_rejects_wrong_room_missing_actor_and_agent_posts():
                 "id": "missing",
                 "channel_id": ROOM,
                 "user_id": "",
-                "message": "approve relay-clean",
+                "message": 'approve relay-clean {"vendor_name":"Acme","invoice_number":"INV-RELAY-1","total":"10.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["intake:relay-clean"]}',
             }
         )
     assert (
@@ -197,7 +197,7 @@ def test_relay_rejects_wrong_room_missing_actor_and_agent_posts():
                 "id": "agent",
                 "channel_id": ROOM,
                 "user_id": "switch-agent-user",
-                "message": "approve relay-clean",
+                "message": 'approve relay-clean {"vendor_name":"Acme","invoice_number":"INV-RELAY-1","total":"10.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["intake:relay-clean"]}',
             }
         )
         is None

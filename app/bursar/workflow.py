@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from decimal import Decimal
+from uuid import uuid4
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents import AgentExtractionInput, AgentProvider
@@ -17,6 +20,7 @@ from app.bursar.models import (
 from app.bursar.passport import EvidencePassport
 from app.bursar.repository import BursarRepository
 from app.bursar.timeline import CaseTimelineService
+from app.financial.verification import validate_human_verification
 from app.switch_adapter import (
     AgentRole,
     CaseCorrelation,
@@ -303,7 +307,11 @@ class LocalBursarWorkflowCoordinator:
         return self._current_result(case_id)
 
     def decide(
-        self, command: str, actor_id: str, actor_type: str = "human"
+        self,
+        command: str,
+        actor_id: str,
+        actor_type: str = "human",
+        verification: dict | None = None,
     ) -> BursarWorkflowResult:
         parsed = self.adapter.parse_human_command(command, actor_id, actor_type)
         case = self.cases.get(parsed.case_id)
@@ -317,12 +325,101 @@ class LocalBursarWorkflowCoordinator:
                 "blocked or incomplete cases require clarification or override"
             )
 
+        candidate_verification = verification or parsed.verification
+        if parsed.action in {"approve", "override"}:
+            if candidate_verification is None and isinstance(
+                self.adapter, LocalFixtureSwitchAdapter
+            ):
+                candidate_verification = {
+                    "vendor_name": case.vendor_name,
+                    "invoice_number": case.invoice_number,
+                    "total": str(case.total) if case.total is not None else None,
+                    "currency": case.currency,
+                    "reviewer_note": "Local fixture verification.",
+                    "evidence_references": [f"case:{case.case_id}"],
+                }
+            candidate_verification = {
+                **(candidate_verification or {}),
+                "reviewer_id": actor_id,
+            }
+            valid, reason = validate_human_verification(
+                candidate_verification,
+                {
+                    "vendor_name": case.vendor_name,
+                    "invoice_number": case.invoice_number,
+                    "total": str(case.total) if case.total is not None else None,
+                    "currency": case.currency,
+                },
+            )
+            if not valid:
+                raise ValueError(f"human verification failed: {reason}")
+            corrected_case = case.model_copy(
+                update={
+                    field: candidate_verification[field]
+                    if field != "total"
+                    else Decimal(str(candidate_verification[field]))
+                    for field in (
+                        "vendor_name",
+                        "invoice_number",
+                        "total",
+                        "currency",
+                    )
+                }
+            )
+        else:
+            corrected_case = case
+
         decision = HumanDecision(
             action=parsed.action,
             actor_id=parsed.actor_id,
             reason=parsed.reason,
+            verification=candidate_verification,
         )
-        updated_case, event = apply_human_decision(case, decision)
+        verification_event = None
+        if candidate_verification is not None and parsed.action in {
+            "approve",
+            "override",
+        }:
+            verification_event = AuditEvent(
+                event_id=str(uuid4()),
+                case_id=case.case_id,
+                event_type="human_verification",
+                actor_id=actor_id,
+                actor_type="human",
+                payload={
+                    "original_fields": {
+                        field: (
+                            str(getattr(case, field))
+                            if field == "total" and getattr(case, field) is not None
+                            else getattr(case, field)
+                        )
+                        for field in (
+                            "vendor_name",
+                            "invoice_number",
+                            "total",
+                            "currency",
+                        )
+                    },
+                    "corrected_fields": {
+                        field: candidate_verification.get(field)
+                        for field in (
+                            "vendor_name",
+                            "invoice_number",
+                            "total",
+                            "currency",
+                        )
+                    },
+                    "correction_reason": candidate_verification.get("correction_reason"),
+                    "evidence_references": candidate_verification.get(
+                        "evidence_references", []
+                    ),
+                },
+                occurred_at=decision.occurred_at,
+            )
+            self.audit_events[case.case_id].append(verification_event)
+            if self.repository:
+                self.repository.save_audit_event(verification_event)
+        updated_case, event = apply_human_decision(corrected_case, decision)
         self.cases[case.case_id] = updated_case
         self.audit_events[case.case_id].append(event)
         self._append_timeline(

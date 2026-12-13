@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import re
+from typing import Any
 
 from app.switch_adapter.models import (
     HumanCommand,
@@ -14,6 +16,33 @@ COMMAND_RE = re.compile(
     r"\s+(?P<case_id>[A-Za-z0-9][A-Za-z0-9._:-]*)"
     r"(?:\s+(?P<reason>.+))?$"
 )
+
+
+def parse_human_command(command: str, actor_id: str, actor_type: str = "human") -> HumanCommand:
+    if actor_type != SenderType.HUMAN:
+        raise PermissionError("agent commands cannot create human decisions")
+    if not actor_id.strip():
+        raise ValueError("human command requires an actor identity")
+    match = COMMAND_RE.fullmatch(command.strip())
+    if match is None:
+        raise ValueError("unsupported or malformed human command")
+    reason = match.group("reason")
+    verification: dict[str, Any] | None = None
+    if reason and reason.lstrip().startswith("{"):
+        try:
+            verification = json.loads(reason)
+        except json.JSONDecodeError as exc:
+            raise ValueError("verification payload must be valid JSON") from exc
+        if not isinstance(verification, dict):
+            raise ValueError("verification payload must be a JSON object")
+        reason = None
+    return HumanCommand(
+        action=match.group("action"),
+        case_id=match.group("case_id"),
+        actor_id=actor_id,
+        reason=reason,
+        verification=verification,
+    )
 
 
 class LocalFixtureSwitchAdapter:
@@ -52,16 +81,4 @@ class LocalFixtureSwitchAdapter:
     def parse_human_command(
         self, command: str, actor_id: str, actor_type: str = "human"
     ) -> HumanCommand:
-        if actor_type != SenderType.HUMAN:
-            raise PermissionError("agent commands cannot create human decisions")
-        if not actor_id.strip():
-            raise ValueError("human command requires an actor identity")
-        match = COMMAND_RE.fullmatch(command.strip())
-        if match is None:
-            raise ValueError("unsupported or malformed human command")
-        return HumanCommand(
-            action=match.group("action"),
-            case_id=match.group("case_id"),
-            actor_id=actor_id,
-            reason=match.group("reason"),
-        )
+        return parse_human_command(command, actor_id, actor_type)

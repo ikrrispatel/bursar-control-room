@@ -673,6 +673,31 @@ def approval_gate(state: APGraphState) -> dict[str, Any]:
         }
     )
 
+    verification = approval.get("verification") or {}
+    reviewer_id = str(approval.get("approved_by") or "").strip()
+    if reviewer_id:
+        verification = {**verification, "reviewer_id": reviewer_id}
+        approval = {**approval, "verification": verification}
+        write_audit_event(
+            run_id=state["run_id"],
+            node_name="human_verification",
+            node_input={
+                "original_fields": state.get("invoice"),
+                "corrected_fields": {
+                    field: verification.get(field)
+                    for field in ("vendor_name", "invoice_number", "total", "currency")
+                },
+                "correction_reason": verification.get("correction_reason"),
+                "evidence_references": verification.get("evidence_references", []),
+                "reviewer_id": reviewer_id,
+            },
+            output_summary={
+                "status": "reviewed",
+                "correction_recorded": bool(verification.get("correction_reason")),
+            },
+            decision={"status": approval.get("status"), "reviewer_id": reviewer_id},
+        )
+
     return {"approval": approval}
 
 
@@ -692,6 +717,14 @@ def post_to_erp_mock(state: APGraphState) -> dict[str, Any]:
             "erp_result": {
                 "status": "not_posted",
                 "rejection_reason": "human_approval_required",
+            }
+        }
+
+    if not str(approval.get("approved_by") or "").strip():
+        return {
+            "erp_result": {
+                "status": "not_posted",
+                "rejection_reason": "reviewer_identity_required",
             }
         }
 

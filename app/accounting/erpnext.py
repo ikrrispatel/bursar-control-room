@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import json
+import threading
 import time
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, ClassVar
 
 import httpx
 
@@ -56,54 +58,63 @@ class ERPNextGateway:
         self._client.close()
 
     def post_invoice(self, request: PostingRequest) -> PostingResponse:
-        existing = self._find_existing(request.idempotency_key)
-        if existing is not None:
-            return existing
-        payload = {
-            "doctype": "Journal Entry",
-            "company": self.config.company,
-            "posting_date": date.today().isoformat(),
-            "user_remark": f"Bursar idempotency key: {request.idempotency_key}",
-            "accounts": [
-                {
-                    "account": self.config.debit_account,
-                    "debit_in_account_currency": str(request.amount),
-                    "credit_in_account_currency": "0",
-                },
-                {
-                    "account": self.config.credit_account,
-                    "debit_in_account_currency": "0",
-                    "credit_in_account_currency": str(request.amount),
-                },
-            ],
-        }
-        response = self._request(
-            "POST", "/api/resource/Journal Entry", json={"data": payload}
-        )
-        data = response.get("data") if isinstance(response, dict) else None
-        transaction_id = data.get("name") if isinstance(data, dict) else None
-        if not transaction_id:
-            raise ERPNextError(
-                "ERPNext response did not contain a Journal Entry name",
-                AccountingErrorClass.PERMANENT,
+        with self._post_lock(request.idempotency_key):
+            existing = self._find_existing(request.idempotency_key)
+            if existing is not None:
+                return existing
+            payload = {
+                "doctype": "Journal Entry",
+                "company": self.config.company,
+                "posting_date": date.today().isoformat(),
+                "user_remark": f"Bursar idempotency key: {request.idempotency_key}",
+                "accounts": [
+                    {
+                        "account": self.config.debit_account,
+                        "debit_in_account_currency": str(request.amount),
+                        "credit_in_account_currency": "0",
+                    },
+                    {
+                        "account": self.config.credit_account,
+                        "debit_in_account_currency": "0",
+                        "credit_in_account_currency": str(request.amount),
+                    },
+                ],
+            }
+            response = self._request(
+                "POST", "/api/resource/Journal Entry", json={"data": payload}
             )
-        self._request(
-            "PUT",
-            f"/api/resource/Journal Entry/{transaction_id}",
-            json={"data": {"docstatus": 1}},
-        )
-        return PostingResponse(
-            status="posted",
-            transaction_id=str(transaction_id),
-            idempotency_key=request.idempotency_key,
-        )
+            data = response.get("data") if isinstance(response, dict) else None
+            transaction_id = data.get("name") if isinstance(data, dict) else None
+            if not transaction_id:
+                raise ERPNextError(
+                    "ERPNext response did not contain a Journal Entry name",
+                    AccountingErrorClass.PERMANENT,
+                )
+            self._request(
+                "PUT",
+                f"/api/resource/Journal Entry/{transaction_id}",
+                json={"data": {"docstatus": 1}},
+            )
+            return PostingResponse(
+                status="posted",
+                transaction_id=str(transaction_id),
+                idempotency_key=request.idempotency_key,
+            )
+
+    _locks: ClassVar[dict[str, threading.Lock]] = {}
+    _locks_guard: ClassVar[threading.Lock] = threading.Lock()
+
+    @classmethod
+    def _post_lock(cls, key: str) -> threading.Lock:
+        with cls._locks_guard:
+            return cls._locks.setdefault(key, threading.Lock())
 
     def reconcile_ledger(self, transaction_id: str, expected_amount: Decimal) -> bool:
         response = self._request(
             "GET",
             "/api/resource/GL Entry",
             params={
-                "filters": f'[["voucher_no","=","{transaction_id}"]]',
+                "filters": json.dumps([["voucher_no", "=", transaction_id]]),
                 "fields": '["debit","credit"]',
             },
         )
@@ -119,7 +130,9 @@ class ERPNextGateway:
             "GET",
             "/api/resource/Journal Entry",
             params={
-                "filters": f'[["user_remark","=","Bursar idempotency key: {idempotency_key}"]]',
+                "filters": json.dumps(
+                    [["user_remark", "=", f"Bursar idempotency key: {idempotency_key}"]]
+                ),
                 "limit_page_length": 1,
             },
         )

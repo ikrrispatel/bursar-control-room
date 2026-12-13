@@ -495,6 +495,45 @@ class TestApprovalGate:
             == "requires_approval"
         )
 
+    def test_records_original_and_corrected_fields(self) -> None:
+        state = make_state(
+            invoice={
+                "vendor_name": "OCR Vendor",
+                "invoice_number": "INV-1",
+                "total": "10.00",
+                "currency": "USD",
+            }
+        )
+        with (
+            patch("app.graph.nodes.write_audit_event") as write_audit_event,
+            patch(
+                "app.graph.nodes.interrupt",
+                return_value={
+                    "status": "approved",
+                    "approved_by": "finance-1",
+                    "verification": {
+                        "vendor_name": "Correct Vendor",
+                        "invoice_number": "INV-1",
+                        "total": "12.00",
+                        "currency": "USD",
+                        "reviewer_note": "Compared with signed invoice.",
+                        "evidence_references": ["invoice.pdf:p1"],
+                        "correction_reason": "OCR amount and vendor were wrong.",
+                    },
+                },
+            ),
+        ):
+            result = approval_gate(state)
+
+        verification_call = next(
+            call
+            for call in write_audit_event.call_args_list
+            if call.kwargs["node_name"] == "human_verification"
+        )
+        assert verification_call.kwargs["node_input"]["original_fields"]["total"] == "10.00"
+        assert verification_call.kwargs["node_input"]["corrected_fields"]["total"] == "12.00"
+        assert result["approval"]["verification"]["reviewer_id"] == "finance-1"
+
 
 class TestPostToErpMock:
     def test_posts_only_after_explicit_field_verification(self) -> None:
@@ -514,6 +553,8 @@ class TestPostToErpMock:
                     "total": "10.00",
                     "currency": "USD",
                     "reviewer_note": "Verified against source document.",
+                    "reviewer_id": "finance-1",
+                    "evidence_references": ["invoice.pdf:p1"],
                 },
             },
         )
@@ -531,6 +572,8 @@ class TestPostToErpMock:
                     "total": "99.00",
                     "currency": "USD",
                     "reviewer_note": "Reviewed.",
+                    "reviewer_id": "finance-1",
+                    "evidence_references": ["invoice.pdf:p1"],
                 },
             },
             invoice={
@@ -543,7 +586,7 @@ class TestPostToErpMock:
         result = post_to_erp_mock(state)
         assert result["erp_result"] == {
             "status": "not_posted",
-            "rejection_reason": "verified_value_mismatch:total",
+            "rejection_reason": "correction_reason_required",
         }
 
     def test_rejects_when_human_rejected(self) -> None:
@@ -552,6 +595,20 @@ class TestPostToErpMock:
         )
         result = post_to_erp_mock(state)
         assert result["erp_result"]["status"] == "not_posted"
+
+    def test_rejects_missing_reviewer_identity(self) -> None:
+        result = post_to_erp_mock(
+            make_state(
+                invoice={
+                    "vendor_name": "Acme",
+                    "invoice_number": "INV-1",
+                    "total": "10.00",
+                    "currency": "USD",
+                },
+                approval={"status": "approved"},
+            )
+        )
+        assert result["erp_result"]["rejection_reason"] == "reviewer_identity_required"
 
     def test_no_approval_is_blocked_by_default(self) -> None:
         result = post_to_erp_mock(make_state())

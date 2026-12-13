@@ -68,7 +68,7 @@ def test_duplicate_events_are_ignored(tmp_path: Path):
     result, _ = coordinator.run_scenario(load_scenarios()[0])
     event = result.audit_events[0]
     assert repository.save_audit_event(event) is False
-    assert len(repository.list_audit_events(result.case.case_id)) == 1
+    assert len(repository.list_audit_events(result.case.case_id)) == 2
 
 
 def test_database_failure_is_safe(tmp_path: Path):

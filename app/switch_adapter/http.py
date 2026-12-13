@@ -9,10 +9,9 @@ from typing import Any
 import httpx
 
 from app.switch_adapter.config import MattermostRelayConfiguration, SwitchConfiguration
-from app.switch_adapter.local_fixture import COMMAND_RE
+from app.switch_adapter.local_fixture import parse_human_command
 from app.switch_adapter.models import (
     HumanCommand,
-    SenderType,
     SwitchMessage,
     SwitchRoom,
 )
@@ -168,19 +167,7 @@ class MattermostSwitchAdapter:
     def parse_human_command(
         self, command: str, actor_id: str, actor_type: str = "human"
     ) -> HumanCommand:
-        if actor_type != SenderType.HUMAN:
-            raise PermissionError("agent commands cannot create human decisions")
-        if not actor_id.strip():
-            raise ValueError("human command requires an actor identity")
-        match = COMMAND_RE.fullmatch(command.strip())
-        if match is None:
-            raise ValueError("unsupported or malformed human command")
-        return HumanCommand(
-            action=match.group("action"),
-            case_id=match.group("case_id"),
-            actor_id=actor_id,
-            reason=match.group("reason"),
-        )
+        return parse_human_command(command, actor_id, actor_type)
 
     def _assert_room(self, room_id: str) -> None:
         configured = self.configuration.channel_id

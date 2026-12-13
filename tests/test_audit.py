@@ -7,6 +7,7 @@ from app.services.audit import (
     stable_hash,
     write_audit_event,
 )
+from app.services.audit_chain import verify_chain
 
 
 def test_stable_hash_is_deterministic() -> None:
@@ -45,6 +46,8 @@ def test_write_audit_event_writes_to_file(tmp_path: Path) -> None:
 
     written = json.loads(lines[0])
     assert written["event_id"] == event["event_id"]
+    assert written["previous_hash"] == "0" * 64
+    assert verify_chain([written])
 
 
 def test_duplicate_event_id_returns_already_written(tmp_path: Path) -> None:

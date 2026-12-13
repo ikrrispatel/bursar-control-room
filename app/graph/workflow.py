@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import sqlite3
+from pathlib import Path
+
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from app.graph.nodes import (
@@ -50,7 +54,7 @@ from app.graph.nodes import (
 from app.graph.state import APGraphState
 
 
-def build_graph():
+def build_graph(checkpoint_path: str | Path | None = None):
     builder = StateGraph(APGraphState)
 
     builder.add_node("save_uploads", save_uploads)
@@ -142,5 +146,13 @@ def build_graph():
     builder.add_edge("kpi_snapshot", "write_audit_log")
     builder.add_edge("write_audit_log", END)
 
-    checkpointer = InMemorySaver()
-    return builder.compile(checkpointer=checkpointer)
+    if checkpoint_path is None:
+        checkpointer = InMemorySaver()
+    else:
+        path = Path(checkpoint_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(str(path), check_same_thread=False)
+        checkpointer = SqliteSaver(connection)
+        checkpointer.setup()
+    graph = builder.compile(checkpointer=checkpointer)
+    return graph
