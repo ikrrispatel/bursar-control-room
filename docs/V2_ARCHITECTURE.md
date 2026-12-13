@@ -7,8 +7,8 @@ untrusted document bytes
 text + evidence spans + confidence + review flag
         │ deterministic Decimal rules, duplicate fingerprint, PO matching
         ▼
-durable case transition log ── human approval gate
-        │ idempotency key + accounting response
+durable case transition log ── mandatory field-verification gate
+        │ authorized reviewer + idempotency key + accounting response
         ▼
 local accounting contract / separately deployed ERPNext adapter
         │
@@ -17,7 +17,11 @@ hash-verifiable audit evidence and read-only inspection UI
 ```
 
 The document parser may extract candidates, but cannot authorize a financial
-operation. `app/financial/validation.py` is the authority for money arithmetic;
+operation. Posting requires an explicit finance approval, a reviewer note, and
+matching non-empty values for vendor, invoice number, total, and currency.
+Missing extraction, missing vendor information, incorrect amounts, and
+inconsistent values fail closed before the accounting adapter is called.
+`app/financial/validation.py` is the authority for money arithmetic;
 `app/bursar/durable.py` is the executable local recovery/idempotency kernel;
 `app/accounting/contracts.py` defines the external accounting boundary.
 

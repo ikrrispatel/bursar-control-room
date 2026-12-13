@@ -91,11 +91,11 @@ def main() -> None:
     )
     st.title("Bursar Control Room")
     st.markdown(
-        '<div class="bursar-kicker">Switch room collaboration → deterministic controls → human-owned ledger gate</div>',
+        '<div class="bursar-kicker">Auditable workflow execution → assisted extraction → mandatory human verification → reconciliation</div>',
         unsafe_allow_html=True,
     )
     st.info(
-        "Read-only inspection surface. Intake, agent collaboration, and human decisions happen in the Switch-connected Bursar Control Room."
+        "Read-only inspection surface. Fixture data is simulation. Accounting operations require verified critical fields and an authorized finance reviewer."
     )
     service = load_fixture_inspection()
     cases = service.list_cases().cases
@@ -151,9 +151,9 @@ def main() -> None:
             "3 · Human decision gate", gate, "Finance reviewer required", gate_tone
         ),
         _stage_html(
-            "4 · Simulated ledger",
+            "4 · Accounting gate",
             ledger_state,
-            "Only after approve or override",
+            "Blocked until critical fields are verified",
             ledger_tone,
         ),
     ]
@@ -204,7 +204,7 @@ def main() -> None:
         json.dumps(decision.model_dump(mode="json") if decision else None, indent=2),
         language="json",
     )
-    st.subheader("Simulated ledger result")
+    st.subheader("Fixture ledger result (simulation only)")
     st.code(
         json.dumps(ledger.model_dump(mode="json") if ledger else None, indent=2),
         language="json",

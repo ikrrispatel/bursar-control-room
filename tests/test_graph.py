@@ -41,14 +41,13 @@ def test_clean_auto_post_path(graph) -> None:
     assert result["run_id"] == run_id
     assert result["risk_level"] == "low"
     assert result["requires_human_approval"] is False
-    assert result["approval"]["status"] == "auto_approved"
-    assert result["erp_result"]["status"] == "posted"
+    assert "__interrupt__" in result
     assert result["duplicate_result"]["duplicate_status"] == "clear"
     assert result["match_result"]["match_status"] == "matched"
     assert result["approval_route"]["route"] == "auto_post"
     assert result["payment_plan"]["payment_status"] == "scheduled"
     assert result["erp_sync_plan"]["sync_status"] == "ready"
-    assert result["kpi_snapshot"]["touchless_rate"] == 1.0
+    assert "kpi_snapshot" not in result
     assert result["ai_governance_result"]["governance_status"] == "ready"
     assert (
         result["automation_readiness"]["recommended_autonomy_level"]
@@ -111,9 +110,8 @@ def test_all_nodes_executed(graph) -> None:
     assert "multi_company_result" in result
     assert "industry_policy_result" in result
     assert "finance_agent_plan" in result
-    assert "approval" in result
-    assert "erp_result" in result
-    assert "kpi_snapshot" in result
+    assert "__interrupt__" in result
+    assert "kpi_snapshot" not in result
 
 
 def test_human_approval_resume() -> None:
@@ -152,11 +150,24 @@ def test_human_approval_resume() -> None:
     assert "__interrupt__" in first_result
 
     result = graph.invoke(
-        Command(resume={"status": "approved", "approved_by": "approver@corp.com"}),
+        Command(
+            resume={
+                "status": "approved",
+                "approved_by": "approver@corp.com",
+                "verification": {
+                    "vendor_name": "Unknown vendor",
+                    "invoice_number": "Unknown invoice",
+                    "total": "10.00",
+                    "currency": "USD",
+                    "reviewer_note": "Verified against source document.",
+                },
+            }
+        ),
         config=config,
     )
     assert result["approval"]["status"] == "approved"
-    assert result["erp_result"]["status"] == "posted"
+    assert result["erp_result"]["status"] == "not_posted"
+    assert result["erp_result"]["rejection_reason"] == "extraction_incomplete"
 
 
 def test_rejected_resume() -> None:

@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Research and architecture complete; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are implemented. Portfolio/publication release remains blocked by preserved historical credential exposure and weak multilingual extraction evidence.
+Research and architecture complete; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are implemented. The release scope is now explicitly human-verified workflow execution and reconciliation with assisted extraction. Portfolio/publication release remains blocked by preserved historical credential exposure and pending scope approval.
 
 ## Completed
 
@@ -28,19 +28,22 @@ Research and architecture complete; extraction, financial invariants, durable re
 - Benchmarked durable SQLite transitions at 100/1, 100/4, and 500/16 workload/worker configurations.
 - Browser smoke rendered the Streamlit dashboard and verified fixture/simulation labels and persisted case state (`reports/ui-browser-smoke.md`).
 - Final checks: 364 tests passed, Ruff passed, security audit passed, Gitleaks passed, `uv lock --check` passed, `git diff --check` passed, and Trivy reported 0 vulnerabilities/0 Dockerfile misconfigurations.
+- Final remediation adds a fail-closed posting boundary: no approval, missing reviewer fields, missing/incomplete extraction, or mismatched extracted values can reach accounting. Direct boundary tests cover missing vendor, incorrect amount, unauthorized approval, duplicate protection, and interrupted resume.
+- Proposed scope is recorded in `docs/RELEASE_SCOPE.md`; the repository description proposal is recorded in `reports/repository-description-proposal.md`. The dashboard now labels fixture data and ledger output as simulation and exposes the accounting gate rather than a simulated posting path.
+- Full post-remediation suite: `./.venv/bin/pytest -q` → 373 passed. Historical candidate commit `f2035128ce778467a518d805734dbd8c0c5eab19` was confirmed present in the current public GitHub repository history by read-only API lookup; the value was not exposed.
 
 ## Open blockers
 
 - Historical Git history contains one non-placeholder secret-like value in an old `.env.example` commit; credential-owner rotation/exception decision is required before publication.
-- Held-out evaluation remains below target: invoice-number F1 0.429, vendor document accuracy 0.57, total F1 0.485, document required-field accuracy 0.02, and mean absolute monetary error 17174.04. The corpus mixes heterogeneous receipts/payment slips with invoice identifiers that are not semantically consistent.
+- Held-out evaluation remains below the original target: invoice-number F1 0.429, vendor document accuracy 0.57, total F1 0.485, document required-field accuracy 0.02, and mean absolute monetary error 17174.04. The corpus mixes heterogeneous receipts/payment slips with invoice identifiers that are not semantically consistent. These results are preserved and are not a release-quality OCR claim.
 - The ERPNext evidence is an isolated disposable sandbox, not a production integration; external credentials and operational deployment evidence remain unavailable.
 - Public GitHub publication is not authorized.
 - Strict ProjectForge advanced gate remains red only because the manifest correctly retains the historical credential finding, the measured multilingual extraction gap, and independent review as unresolved; no findings were suppressed.
 
 ## Next action
 
-Next action: obtain credential-owner rotation evidence and either improve the OCR/layout engine with a bounded compatible implementation or formally narrow the supported document scope; publication remains blocked until then.
+Next action: credential owner revokes/rotates the historical Mattermost/Switch secret and the user approves the proposed narrow release scope; publication remains blocked until then. No further OCR framework research is planned.
 
 ## Handoff commit
 
-- Current HEAD: `8e1c92c fix(bursar): remediate multilingual extraction evidence` (local and unpushed; no publication performed).
+- Current HEAD: working tree contains final-scope remediation changes after `69882f7`; commit after validation (local and unpushed; no publication performed).

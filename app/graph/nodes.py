@@ -6,6 +6,7 @@ from typing import Any
 
 from langgraph.types import interrupt
 
+from app.financial.verification import validate_human_verification
 from app.graph.state import APGraphState
 from app.services.accounting_platforms import build_accounting_platform_profile
 from app.services.accruals import build_accrual_close_plan
@@ -571,15 +572,6 @@ def ai_cost_tracking(state: APGraphState) -> dict[str, Any]:
 
 
 def approval_gate(state: APGraphState) -> dict[str, Any]:
-    if not state.get("requires_human_approval", False):
-        return {
-            "approval": {
-                "status": "auto_approved",
-                "approved_by": "system",
-                "reason": "low_risk",
-            }
-        }
-
     write_audit_event(
         run_id=state["run_id"],
         node_name="approval_gate",
@@ -621,6 +613,7 @@ def approval_gate(state: APGraphState) -> dict[str, Any]:
         output_summary={
             "status": "requires_approval",
             "erp_status": "not_posted",
+            "verification_required": True,
             "audit_path": str(AUDIT_PATH),
         },
         risk_delta={
@@ -636,6 +629,14 @@ def approval_gate(state: APGraphState) -> dict[str, Any]:
     approval = interrupt(
         {
             "run_id": state["run_id"],
+            "verification_required": True,
+            "critical_fields": [
+                "vendor_name",
+                "invoice_number",
+                "total",
+                "currency",
+            ],
+            "extracted_invoice": state.get("invoice"),
             "risk_level": state.get("risk_level"),
             "risk_score": state.get("risk_score"),
             "risk_reasons": state.get("risk_reasons", []),
@@ -683,6 +684,25 @@ def post_to_erp_mock(state: APGraphState) -> dict[str, Any]:
             "erp_result": {
                 "status": "not_posted",
                 "rejection_reason": "human_rejected",
+            }
+        }
+
+    if approval.get("status") not in {"approved", "human_approved"}:
+        return {
+            "erp_result": {
+                "status": "not_posted",
+                "rejection_reason": "human_approval_required",
+            }
+        }
+
+    verified, reason = validate_human_verification(
+        approval.get("verification"), state.get("invoice")
+    )
+    if not verified:
+        return {
+            "erp_result": {
+                "status": "not_posted",
+                "rejection_reason": reason,
             }
         }
 

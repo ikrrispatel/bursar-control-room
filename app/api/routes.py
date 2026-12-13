@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import shutil
+from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from langgraph.types import Command
+from pydantic import BaseModel, Field
 
 from app.api.security import APIPrincipal, require_api_auth, require_finance_reviewer
 from app.bursar.inspection import (
@@ -46,6 +48,16 @@ RUN_GRAPHS: dict[str, object] = {}
 LIVE_BURSAR_BOUNDARY: LiveMattermostBursarBoundary | None = None
 BURSAR_REPOSITORY = BursarRepository.from_environment_optional()
 BURSAR_COORDINATOR = LocalBursarWorkflowCoordinator(repository=BURSAR_REPOSITORY)
+
+
+class HumanVerificationSubmission(BaseModel):
+    """Reviewer-confirmed values required before an accounting mutation."""
+
+    vendor_name: str = Field(min_length=1)
+    invoice_number: str = Field(min_length=1)
+    total: Decimal
+    currency: str = Field(min_length=3, max_length=3)
+    reviewer_note: str = Field(min_length=1)
 
 
 @public_router.get("/health")
@@ -220,11 +232,19 @@ def get_run(run_id: str) -> dict:
 
 @router.post("/runs/{run_id}/approve")
 def approve_run(
-    run_id: str, principal: APIPrincipal = Depends(require_finance_reviewer)  # noqa: B008
+    run_id: str,
+    verification: HumanVerificationSubmission | None = None,
+    principal: APIPrincipal = Depends(require_finance_reviewer),  # noqa: B008
 ) -> dict:
     return _resume_run(
         run_id,
-        {"status": "approved", "approved_by": principal.actor_id},
+        {
+            "status": "approved",
+            "approved_by": principal.actor_id,
+            "verification": verification.model_dump(mode="json")
+            if verification
+            else None,
+        },
     )
 
 

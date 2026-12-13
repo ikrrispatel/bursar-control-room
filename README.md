@@ -20,10 +20,13 @@
 The V2 work adds a deterministic extraction result with field evidence and
 human-review uncertainty, a Decimal-based financial validation kernel, a
 SQLite durable transition/idempotency kernel, a local accounting contract, and
-tamper-detection primitives. These are reproducible local capabilities. The
+tamper-detection primitives. Extraction is assistive and cannot post: an
+authorized reviewer must verify vendor, invoice number, total, currency, and a
+review note before accounting. These are reproducible local capabilities. The
 local accounting sandbox is not an external ERP, synthetic benchmarks are not
 production capacity claims, and the repository does not access university
-financial systems. See [the claim ledger](docs/CLAIM_LEDGER.md),
+financial systems. See [the proposed release scope](docs/RELEASE_SCOPE.md),
+[the claim ledger](docs/CLAIM_LEDGER.md),
 [architecture](docs/V2_ARCHITECTURE.md), and [threat model](docs/THREAT_MODEL.md)
 for current evidence and limitations.
 
@@ -61,9 +64,9 @@ upload
   -> duplicate check
   -> PO / delivery matching
   -> exception and fraud controls
-  -> approval routing
+  -> mandatory human field verification
   -> payment and ERP sync planning
-  -> mock ERP post
+  -> idempotent accounting post / reconciliation
   -> audit log
 ```
 

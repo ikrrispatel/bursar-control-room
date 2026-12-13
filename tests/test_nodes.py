@@ -434,10 +434,15 @@ class TestAiCostTracking:
 
 
 class TestApprovalGate:
-    def test_auto_approves_when_not_required(self) -> None:
-        result = approval_gate(make_state(requires_human_approval=False))
-        assert result["approval"]["status"] == "auto_approved"
-        assert result["approval"]["approved_by"] == "system"
+    def test_low_risk_still_requires_field_verification(self) -> None:
+        with patch(
+            "app.graph.nodes.interrupt",
+            return_value={"status": "approved", "verification": {}},
+        ) as mock:
+            result = approval_gate(make_state(requires_human_approval=False))
+
+        mock.assert_called_once()
+        assert result["approval"]["status"] == "approved"
 
     def test_interrupts_when_approval_required(self) -> None:
         state = make_state(
@@ -492,12 +497,54 @@ class TestApprovalGate:
 
 
 class TestPostToErpMock:
-    def test_posts_when_auto_approved(self) -> None:
+    def test_posts_only_after_explicit_field_verification(self) -> None:
         state = make_state(
-            approval={"status": "auto_approved", "approved_by": "system"},
+            invoice={
+                "vendor_name": "Acme",
+                "invoice_number": "INV-1",
+                "total": "10.00",
+                "currency": "USD",
+            },
+            approval={
+                "status": "approved",
+                "approved_by": "finance-1",
+                "verification": {
+                    "vendor_name": "Acme",
+                    "invoice_number": "INV-1",
+                    "total": "10.00",
+                    "currency": "USD",
+                    "reviewer_note": "Verified against source document.",
+                },
+            },
         )
         result = post_to_erp_mock(state)
         assert result["erp_result"]["status"] == "posted"
+
+    def test_rejects_incorrect_verified_amount(self) -> None:
+        state = make_state(
+            approval={
+                "status": "approved",
+                "approved_by": "finance-1",
+                "verification": {
+                    "vendor_name": "Acme",
+                    "invoice_number": "INV-1",
+                    "total": "99.00",
+                    "currency": "USD",
+                    "reviewer_note": "Reviewed.",
+                },
+            },
+            invoice={
+                "vendor_name": "Acme",
+                "invoice_number": "INV-1",
+                "total": "10.00",
+                "currency": "USD",
+            },
+        )
+        result = post_to_erp_mock(state)
+        assert result["erp_result"] == {
+            "status": "not_posted",
+            "rejection_reason": "verified_value_mismatch:total",
+        }
 
     def test_rejects_when_human_rejected(self) -> None:
         state = make_state(
@@ -506,9 +553,12 @@ class TestPostToErpMock:
         result = post_to_erp_mock(state)
         assert result["erp_result"]["status"] == "not_posted"
 
-    def test_no_approval_posts_by_default(self) -> None:
+    def test_no_approval_is_blocked_by_default(self) -> None:
         result = post_to_erp_mock(make_state())
-        assert result["erp_result"]["status"] == "posted"
+        assert result["erp_result"] == {
+            "status": "not_posted",
+            "rejection_reason": "human_approval_required",
+        }
 
 
 class TestWriteAuditLog:

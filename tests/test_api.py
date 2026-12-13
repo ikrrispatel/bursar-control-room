@@ -50,9 +50,11 @@ def test_get_run_not_found() -> None:
 
 
 def test_get_audit_empty() -> None:
-    response = client.get("/runs/test-run-001/audit")
+    run_id = "audit-empty-run"
+    response = client.get(f"/runs/{run_id}/audit")
     assert response.status_code == 200
-    assert response.json() == {"run_id": "test-run-001", "events": []}
+    assert response.json()["run_id"] == run_id
+    assert response.json()["events"] == []
 
 
 def test_approve_not_found() -> None:
