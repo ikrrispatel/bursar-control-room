@@ -46,8 +46,8 @@ Research and architecture complete; extraction, financial invariants, durable re
 
 ## Next action
 
-Next action: credential owner revokes/rotates the historical Mattermost/Switch secret and the user approves the proposed narrow release scope; publication remains blocked until then. No further OCR framework research is planned.
+Next action: credential owner revokes/rotates the historical Mattermost/Switch secret. The user has approved the revised positioning; publication remains blocked until the credential blocker is resolved. No further OCR framework research is planned.
 
 ## Handoff commit
 
-- Current HEAD: final hardening changes are uncommitted after `a6ce816`; commit after the final gate (local and unpushed; no publication performed).
+- Current HEAD: `07c587d docs(bursar): finalize release evidence and scope` (local and unpushed; no publication performed).
