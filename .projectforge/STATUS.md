@@ -52,4 +52,4 @@ Next action: credential owner revokes/rotates the historical Mattermost/Switch s
 
 ## Handoff commit
 
-- Current HEAD: release-preparation closure follows `0e7ba2b`; commit below after final validation (local and unpushed; no publication performed).
+- Current HEAD: `f788f26 security(bursar): remove obsolete Mattermost password fallback` (local and unpushed; no publication performed).
