@@ -8,6 +8,7 @@ separately and is never delegated to a model.
 
 import re
 import subprocess
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -18,10 +19,18 @@ TOTAL_RE = re.compile(
     r"(?<!sub)(?:grand\s+)?total\s*[:\s]+(?:EUR|€)?\s*([0-9][0-9,]*\.?[0-9]*)",
     re.IGNORECASE,
 )
+PT_TOTAL_RE = re.compile(
+    r"(?<!sub)(?:total(?:\s+a\s+pagar)?|valor(?:\s+a\s+pagar)?|quantia|compra|pago)"
+    r"\s*[:.]?\s*(?:EUR|€)?\s*([0-9][0-9.,\s]*)(?!\s*:)",
+    re.IGNORECASE,
+)
 INVOICE_NUMBER_RE = re.compile(
     r"invoice\s*(?:no\.?|number)?\s*[:#\-\s]+([A-Z0-9-]+)", re.IGNORECASE
 )
 VENDOR_RE = re.compile(r"(?:vendor|supplier|seller)\s*[:\-]\s*(.+)", re.IGNORECASE)
+PT_VENDOR_RE = re.compile(
+    r"(?:fornecedor|vendedor|emitente)\s*[:\-]\s*(.+)", re.IGNORECASE
+)
 CURRENCY_RE = re.compile(r"\b(EUR|USD|GBP|CHF|CAD|AUD|CNY)\b|€|\$|£", re.IGNORECASE)
 SUBTOTAL_RE = re.compile(
     r"subtotal\s*[:\s]+(?:[A-Z]{3}\s*)?([0-9][0-9,]*\.?[0-9]*)", re.IGNORECASE
@@ -33,12 +42,29 @@ TAX_RE = re.compile(
 DATE_RE = re.compile(
     r"(?:invoice\s+date|issue\s+date|date)\s*[:\-]\s*(\d{4}-\d{2}-\d{2})", re.IGNORECASE
 )
+PT_DATE_RE = re.compile(
+    r"(?:data|emissão|emissao)\s*[:\-]?\s*(\d{1,4}[./-]\d{1,2}[./-]\d{2,4})",
+    re.IGNORECASE,
+)
+PT_NUMBER_RE = re.compile(
+    r"(?:factura|fatura|invoice)(?:\s+(?:simplificada|simples?))?"
+    r"(?:\s*[-/]\s*recibo)?\s*(?:(?:nr|no|nº|n)\s*[:.]+\s*|:\s*)"
+    r"(?:original\s+)?([A-Z0-9][A-Z0-9/.-]*(?:\s+[A-Z0-9]+/[0-9]+)?)"
+    r"|recibo\s*(?:(?:nr|no|nº|n)\s*[:.]+\s*|:\s*)"
+    r"(?:original\s+)?([A-Z0-9][A-Z0-9/.-]*(?:\s+[A-Z0-9]+/[0-9]+)?)"
+    r"|doc(?:umento)?\s*(?:nr|no|nº|n)\s*[:.]+\s*"
+    r"(?:original\s+)?([A-Z0-9][A-Z0-9/.-]*(?:\s+[A-Z0-9]+/[0-9]+)?)"
+    r"|(?<![A-Z])(?:nr|no|nº|n)\s*[:.]+\s*"
+    r"(?:original\s+)?([A-Z0-9][A-Z0-9/.-]*(?:\s+[A-Z0-9]+/[0-9]+)?)",
+    re.IGNORECASE,
+)
 LINE_RE = re.compile(
     r"^\s*(?:item\s+)?(?P<description>[A-Za-z][\w /-]{2,})\s+"
     r"(?P<quantity>\d+(?:\.\d+)?)\s+(?P<unit_price>\d+(?:\.\d{1,2})?)\s+"
     r"(?P<line_total>\d+(?:\.\d{1,2})?)\s*$",
     re.IGNORECASE,
 )
+LOCALIZED_AMOUNT_RE = re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d{1,3})?(?![A-Za-z])")
 
 
 @dataclass(frozen=True)
@@ -76,16 +102,33 @@ def extract_invoice_text(text: str) -> ExtractionResult:
         name: str, match: re.Match[str] | None, transform=lambda value: value.strip()
     ) -> None:
         if match:
-            raw = match.group(1)
-            fields[name] = transform(raw)
-            evidence.append(EvidenceSpan(name, raw, match.start(1), match.end(1)))
+            raw = next((group for group in match.groups() if group), "")
+            if not raw:
+                return
+            try:
+                fields[name] = transform(raw)
+            except (InvalidOperation, ValueError):
+                return
+            start = match.start(next(index for index, group in enumerate(match.groups(), 1) if group))
+            evidence.append(EvidenceSpan(name, raw, start, start + len(raw)))
 
-    capture("invoice_number", INVOICE_NUMBER_RE.search(text))
-    capture("vendor_name", VENDOR_RE.search(text))
+    number_match = INVOICE_NUMBER_RE.search(text) or PT_NUMBER_RE.search(text)
+    capture("invoice_number", number_match, _clean_identifier)
+    vendor_match = VENDOR_RE.search(text) or PT_VENDOR_RE.search(text)
+    if vendor_match:
+        capture("vendor_name", vendor_match)
+    else:
+        vendor = _infer_vendor_from_layout(text)
+        if vendor:
+            fields["vendor_name"] = vendor
+            evidence.append(EvidenceSpan("vendor_name", vendor, 0, len(vendor)))
     capture("subtotal", SUBTOTAL_RE.search(text), _parse_money)
     capture("tax_total", TAX_RE.search(text), _parse_money)
-    capture("total", TOTAL_RE.search(text), _parse_money)
-    capture("issue_date", DATE_RE.search(text), date.fromisoformat)
+    total_match = PT_TOTAL_RE.search(text) or TOTAL_RE.search(text)
+    capture("total", total_match, _parse_money)
+    date_match = DATE_RE.search(text) or PT_DATE_RE.search(text)
+    if date_match:
+        capture("issue_date", date_match, _parse_local_date)
 
     currency = CURRENCY_RE.search(text)
     if currency:
@@ -110,6 +153,24 @@ def extract_invoice_text(text: str) -> ExtractionResult:
                     "line_total": _parse_money(values["line_total"]),
                 }
             )
+            continue
+        if ":" in line or re.search(
+            r"\b(?:total|iva|vat|taxa|subtotal)\b", line, re.IGNORECASE
+        ):
+            continue
+        amounts = list(LOCALIZED_AMOUNT_RE.finditer(line))
+        if len(amounts) >= 3:
+            quantity_match, unit_match, total_match = amounts[-3:]
+            description = line[: quantity_match.start()].strip(" :-")
+            if description and not re.search(r"\d{4}", description):
+                line_items.append(
+                    {
+                        "description": description,
+                        "quantity": _parse_money(quantity_match.group()),
+                        "unit_price": _parse_money(unit_match.group()),
+                        "line_total": _parse_money(total_match.group()),
+                    }
+                )
     fields["line_items"] = line_items
 
     required = {"invoice_number", "vendor_name", "currency", "total"}
@@ -212,8 +273,69 @@ def extract_invoice_stub(text: str) -> dict:
 
 
 def _parse_money(value: str) -> Decimal:
-    normalized = value.replace(",", "").strip()
+    normalized = value.replace(" ", "").strip()
+    if "," in normalized and "." in normalized:
+        if normalized.rfind(",") > normalized.rfind("."):
+            normalized = normalized.replace(".", "").replace(",", ".")
+        else:
+            normalized = normalized.replace(",", "")
+    elif "," in normalized:
+        head, tail = normalized.rsplit(",", 1)
+        normalized = f"{head.replace(',', '')}.{tail}" if len(tail) <= 2 else normalized.replace(',', '')
     try:
         return Decimal(normalized)
     except InvalidOperation as exc:
         raise ValueError(f"Invalid money amount: {value}") from exc
+
+
+def _clean_identifier(value: str) -> str:
+    return re.sub(r"\s+", " ", value.strip(" .:-"))
+
+
+def _parse_local_date(value: str) -> date:
+    normalized = value.replace(".", "/").replace("-", "/")
+    parts = normalized.split("/")
+    if len(parts[0]) == 4:
+        return date(int(parts[0]), int(parts[1]), int(parts[2]))
+    year = int(parts[2])
+    year += 2000 if year < 100 else 0
+    return date(year, int(parts[1]), int(parts[0]))
+
+
+def _infer_vendor_from_layout(text: str) -> str | None:
+    blocked = {
+        "fatura", "factura", "recibo", "invoice", "original", "documento",
+        "santander", "multibanco", "millennium", "banco", "terminal",
+        "total", "subtotal", "tax", "vat", "date", "data", "no", "amount",
+    }
+    candidates: list[str] = []
+    for line in text.splitlines():
+        candidate = re.sub(r"\s+", " ", line).strip(" :-")
+        words = candidate.split()
+        if len(words) < 2 or len(candidate) > 100:
+            continue
+        normalized = _fold(candidate)
+        first_token = re.sub(r"[^a-z]+", "", normalized.split()[0])
+        if first_token in blocked or any(token in normalized.split() for token in blocked):
+            continue
+        if sum(character.isalpha() for character in candidate) < 6:
+            continue
+        if re.search(
+            r"\b(?:nif|tel|email|rua|avenida|av\.?|data|hora|lisboa)\b|\d{3,}",
+            normalized,
+        ):
+            if candidates:
+                break
+            continue
+        candidates.append(candidate)
+        if len(candidates) == 2:
+            break
+    return " ".join(candidates) if candidates else None
+
+
+def _fold(value: str) -> str:
+    return "".join(
+        character
+        for character in unicodedata.normalize("NFKD", value.casefold())
+        if not unicodedata.combining(character)
+    )

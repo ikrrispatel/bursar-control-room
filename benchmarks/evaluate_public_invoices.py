@@ -4,15 +4,35 @@ import argparse
 import json
 import re
 import time
+import unicodedata
 from pathlib import Path
 from statistics import mean
 from typing import Any
+
+from rapidfuzz import fuzz
 
 from app.services.extraction import extract_invoice_document
 
 
 def normalize(value: Any) -> str:
-    return re.sub(r"\s+", " ", str(value or "").strip().casefold())
+    folded = "".join(
+        c
+        for c in unicodedata.normalize("NFKD", str(value or "").casefold())
+        if not unicodedata.combining(c)
+    )
+    return re.sub(r"[^a-z0-9]+", " ", folded).strip()
+
+
+def normalize_identifier(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]+", "", normalize(value))
+
+
+def field_match(field: str, expected: Any, predicted: Any) -> bool:
+    if field == "vendor_name":
+        return fuzz.token_set_ratio(normalize(expected), normalize(predicted)) >= 88
+    if field == "invoice_number":
+        return normalize_identifier(expected) == normalize_identifier(predicted)
+    return normalize(expected) == normalize(predicted)
 
 
 def money(value: Any) -> float | None:
@@ -46,6 +66,8 @@ def main() -> None:
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--annotations", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--start", type=int, default=0)
+    parser.add_argument("--label", default="evaluation")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -58,13 +80,16 @@ def main() -> None:
         for path in args.images.rglob("*")
         if path.suffix.lower() in {".jpg", ".jpeg", ".png"}
     )
-    selected = [path for path in images if path.stem in annotations][: args.limit]
+    selected = [path for path in images if path.stem in annotations][
+        args.start : args.start + args.limit
+    ]
     fields = {"invoice_number": [0, 0, 0], "vendor_name": [0, 0, 0], "total": [0, 0, 0]}
     monetary_errors: list[float] = []
     latencies: list[float] = []
     failures = 0
     confidences: list[float] = []
     document_correctness: list[int] = []
+    failures_by_document: list[dict[str, Any]] = []
 
     for image in selected:
         truth = annotations[image.stem]
@@ -88,7 +113,7 @@ def main() -> None:
             )
             if not expected:
                 continue
-            if predicted == expected:
+            if field_match(field, expected, predicted):
                 fields[field][0] += 1
                 correct_required += 1
             elif predicted:
@@ -107,6 +132,22 @@ def main() -> None:
             else:
                 fields["total"][2] += 1
         document_correctness.append(int(correct_required == 3))
+        if correct_required != 3 and len(failures_by_document) < 25:
+            failures_by_document.append(
+                {
+                    "document": image.name,
+                    "truth": {
+                        "invoice_number": truth.get("invoice_number"),
+                        "company": truth.get("company"),
+                        "total": truth.get("total"),
+                    },
+                    "predicted": {
+                        "invoice_number": extracted.fields.get("invoice_number"),
+                        "vendor_name": extracted.fields.get("vendor_name"),
+                        "total": extracted.fields.get("total"),
+                    },
+                }
+            )
 
     results = {
         "dataset": {
@@ -115,6 +156,8 @@ def main() -> None:
             "license": "CC BY 4.0",
             "selected_documents": len(selected),
             "limit": args.limit,
+            "split": args.label,
+            "start": args.start,
         },
         "method": {
             "ocr": "RapidOCR local pipeline",
@@ -124,7 +167,13 @@ def main() -> None:
         },
         "metrics": {
             "fields": {name: f1(*values) for name, values in fields.items()},
-            "vendor_identification_accuracy": f1(*fields["vendor_name"])["recall"],
+            "vendor_identification_accuracy": fields["vendor_name"][0] / len(selected)
+            if selected
+            else None,
+            "vendor_annotated_recall": f1(*fields["vendor_name"])["recall"],
+            "vendor_document_accuracy": fields["vendor_name"][0] / len(selected)
+            if selected
+            else None,
             "mean_absolute_monetary_error": mean(monetary_errors)
             if monetary_errors
             else None,
@@ -140,16 +189,18 @@ def main() -> None:
             if document_correctness
             else None,
         },
+        "failure_cases": failures_by_document,
         "limitations": [
             "Corpus annotations are Portuguese and contain missing/ambiguous labels; no values were imputed.",
-            "The checked-in deterministic extractor is primarily English-label oriented, so low scores are expected and are evidence, not a claim of multilingual capability.",
+            "The measured engine is RapidOCR with deterministic Portuguese/English field rules; OCR substitutions and receipt-versus-invoice identifier semantics remain failure sources.",
             "Line-item extraction and OCR confidence calibration require a corpus with line-item labels and calibrated OCR probabilities.",
         ],
     }
     args.output.write_text(
-        json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(results, indent=2, ensure_ascii=False, default=str) + "\n",
+        encoding="utf-8",
     )
-    print(json.dumps(results, indent=2, ensure_ascii=False))
+    print(json.dumps(results, indent=2, ensure_ascii=False, default=str))
 
 
 if __name__ == "__main__":

@@ -30,5 +30,7 @@
 - [x] External ERPNext adapter, sandbox post, idempotency, submission, and GL reconciliation.
 - [x] Security/dependency audit and historical-secret investigation.
 - [x] Representative licensed-document evaluation and reliability benchmarks.
-- [ ] UI browser evidence and independent financial/security/performance review.
+- [x] UI browser evidence and independent financial/security/performance review.
+- [x] Multilingual parser remediation, held-out evaluation split, and tool-selection evidence.
+- [ ] Credential-owner rotation evidence and extraction target closure/supported-scope decision.
 - [ ] Documentation, strict portfolio gate, and profile-sync review artifact (no publication).

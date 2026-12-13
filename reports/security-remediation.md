@@ -10,9 +10,31 @@ Compatibility evidence: `./.venv/bin/pytest -q` → 359 passed; ERPNext adapter 
 
 - Scanned all 36 reachable Git commits affecting `.env.example` without printing secret values.
 - One non-placeholder `SWITCH_PASSWORD` value was found in commit `f2035128ce778467a518d805734dbd8c0c5eab19`; its value is intentionally withheld.
+- The affected template key is a Mattermost/Switch password-login fallback, not an ERPNext credential. The surrounding history identifies its purpose as the legacy Mattermost REST login path (`SWITCH_USERNAME` + `SWITCH_PASSWORD`); the template's provider URL remains a placeholder, so the exact deployment instance cannot be determined from Git alone.
+- The candidate was introduced by the `Change SWITCH_PASSWORD in .env.example` commit and removed from the current template by `Remove credential from environment template`; descendants preserve the introducing commit in history. The value may be a generated fixture, but its 32-character non-placeholder form cannot be proven benign from the repository.
 - The current tracked template uses `replace-with-local-password`; current source scans pass.
 - Because history is preserved and no credential owner/secret manager is available in this workspace, rotation is not performed autonomously. If the value was ever used, revoke/rotate it in the Mattermost/Switch provider and replace the affected secret-manager entry. History rewriting remains a separate user-approved operation.
 - No real university financial-system credentials were accessed or tested.
+
+## Required owner remediation
+
+Treat the candidate as compromised unless the credential owner can prove it was
+never used. From the Mattermost instance configured outside Git:
+
+1. Identify the account represented by the deployment's `SWITCH_USERNAME`.
+2. In Mattermost, open **Account Settings → Security → Change Password**, set a
+   new password, and revoke other active sessions if the instance exposes that
+   control. If the account used a personal access token instead, revoke the old
+   token under the account's security/developer settings and issue a replacement.
+3. Update the deployment secret store/environment variable `SWITCH_PASSWORD`
+   (or `SWITCH_TOKEN`) without pasting the value into Git, chat, or logs.
+4. Restart the relay and run the authenticated Mattermost smoke test using the
+   new secret. Confirm the old credential is rejected, then record only the
+   rotation date, owner, and provider—not the secret.
+
+Do not rewrite history or force-push as part of this remediation without separate
+explicit approval. A history rewrite would be a subsequent repository operation,
+not a substitute for provider-side revocation.
 
 ## Current status
 

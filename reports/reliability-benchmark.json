@@ -1,8 +1,29 @@
 {
   "runs": [
-    {"workload": 100, "workers": 1, "elapsed_seconds": 0.027146, "cases_per_second": 3683.81, "replayed_events": 300},
-    {"workload": 100, "workers": 4, "elapsed_seconds": 0.027409, "cases_per_second": 3648.48, "replayed_events": 300},
-    {"workload": 500, "workers": 16, "elapsed_seconds": 0.121427, "cases_per_second": 4117.69, "replayed_events": 1500}
+    {
+      "workload": 100,
+      "workers": 1,
+      "elapsed_seconds": 0.028558,
+      "cases_per_second": 3501.62,
+      "replayed_events": 300
+    },
+    {
+      "workload": 100,
+      "workers": 4,
+      "elapsed_seconds": 0.028895,
+      "cases_per_second": 3460.78,
+      "replayed_events": 300
+    },
+    {
+      "workload": 500,
+      "workers": 16,
+      "elapsed_seconds": 0.128429,
+      "cases_per_second": 3893.21,
+      "replayed_events": 1500
+    }
   ],
-  "limitations": ["One SQLite process and one local Apple Silicon host; not a multi-node benchmark.", "The workload exercises durable transitions and duplicate accounting effects, not OCR or network ERP latency."]
+  "limitations": [
+    "One SQLite process and one local Apple Silicon host; not a multi-node benchmark.",
+    "The workload exercises durable transitions and duplicate accounting effects, not OCR or network ERP latency."
+  ]
 }

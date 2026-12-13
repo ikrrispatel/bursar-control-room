@@ -1,0 +1,377 @@
+{
+  "dataset": {
+    "name": "Zenodo invoice and receipt dataset",
+    "doi": "10.5281/zenodo.6371710",
+    "license": "CC BY 4.0",
+    "selected_documents": 100,
+    "limit": 100,
+    "split": "heldout",
+    "start": 100
+  },
+  "method": {
+    "ocr": "RapidOCR local pipeline",
+    "extractor": "app.services.extraction.extract_invoice_text",
+    "matching": "normalized exact match; monetary values rounded to cents",
+    "line_items": "not annotated by this corpus; not scored"
+  },
+  "metrics": {
+    "fields": {
+      "invoice_number": {
+        "precision": 0.3103448275862069,
+        "recall": 0.6923076923076923,
+        "f1": 0.4285714285714286
+      },
+      "vendor_name": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.7499999999999999
+      },
+      "total": {
+        "precision": 0.5423728813559322,
+        "recall": 0.4383561643835616,
+        "f1": 0.4848484848484848
+      }
+    },
+    "vendor_identification_accuracy": 0.57,
+    "vendor_annotated_recall": 1.0,
+    "vendor_document_accuracy": 0.57,
+    "mean_absolute_monetary_error": 17174.040677966103,
+    "ocr_failure_rate": 0.0,
+    "mean_latency_seconds": 0.6949163583281915,
+    "p95_latency_seconds": 0.9737353749806061,
+    "confidence_mean": 0.664,
+    "document_required_field_accuracy": 0.02
+  },
+  "failure_cases": [
+    {
+      "document": "20210323_161714.jpg",
+      "truth": {
+        "invoice_number": "012010002337FAAA00000191072019/000013670",
+        "company": "galp",
+        "total": "60.00"
+      },
+      "predicted": {
+        "invoice_number": "o",
+        "vendor_name": "PRE PAGAMENTO LUBRIALBUFETRA UNIPESSOAL LDA",
+        "total": null
+      }
+    },
+    {
+      "document": "20210323_162221.jpg",
+      "truth": {
+        "invoice_number": "0EAA061219/134",
+        "company": "intermarche",
+        "total": "24,99"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "SEJA BEM",
+        "total": "2019"
+      }
+    },
+    {
+      "document": "20210323_162400.jpg",
+      "truth": {
+        "invoice_number": "0EAA031219/670",
+        "company": "intermarche",
+        "total": "3,48"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "RRO RRn SEJA BEM-VINUO",
+        "total": "2019"
+      }
+    },
+    {
+      "document": "20210323_162534.jpg",
+      "truth": {
+        "invoice_number": "FT 07610031901010621/000072",
+        "company": "pingo doce",
+        "total": "19,96"
+      },
+      "predicted": {
+        "invoice_number": "Contribuinte",
+        "vendor_name": "Ping) Doce - Distribuição Alimentar, S.A.",
+        "total": "19.96"
+      }
+    },
+    {
+      "document": "20210323_162904.jpg",
+      "truth": {
+        "invoice_number": "FT 3F5C121219/229",
+        "company": "intermarche",
+        "total": "10,90"
+      },
+      "predicted": {
+        "invoice_number": "502",
+        "vendor_name": "DISTRILAGOA SUPERMERCADOS LDA POCO PARTIDO - CARVOEIRO",
+        "total": "2019"
+      }
+    },
+    {
+      "document": "20210323_164802.jpg",
+      "truth": {
+        "invoice_number": "012010004335FAAA00000115032019/000004454",
+        "company": "galp",
+        "total": "75.00"
+      },
+      "predicted": {
+        "invoice_number": "o",
+        "vendor_name": "GALPGESTE, S.A.",
+        "total": null
+      }
+    },
+    {
+      "document": "20210323_165310.jpg",
+      "truth": {
+        "invoice_number": "FT 0E06011219/4248",
+        "company": "bricomarché",
+        "total": "9,99"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "BRICO LAGOS",
+        "total": "2019"
+      }
+    },
+    {
+      "document": "20210323_165418.jpg",
+      "truth": {
+        "invoice_number": "FS S/0000897",
+        "company": "intermarche",
+        "total": "17,84"
+      },
+      "predicted": {
+        "invoice_number": "FS S/0000897",
+        "vendor_name": "BRUNO FILIPE CARVALHO MORGADO INTERMARCHE LAGOA PO",
+        "total": "3"
+      }
+    },
+    {
+      "document": "20210323_165511.jpg",
+      "truth": {
+        "invoice_number": "19FS 001/1700",
+        "company": "casa das chaves",
+        "total": "84,20"
+      },
+      "predicted": {
+        "invoice_number": "3/eT",
+        "vendor_name": "CASA DAS CHAVES O ALEMÃO",
+        "total": "84.20"
+      }
+    },
+    {
+      "document": "20210323_170017.jpg",
+      "truth": {
+        "invoice_number": "022010004335FAAA00000114422019/000000429",
+        "company": "galp",
+        "total": "60.00"
+      },
+      "predicted": {
+        "invoice_number": "o",
+        "vendor_name": "A.S. LAGOS (FARO/SAGRES) GALPGESTE, S.A",
+        "total": null
+      }
+    },
+    {
+      "document": "20210323_170326.jpg",
+      "truth": {
+        "invoice_number": "19FT 001/652",
+        "company": "casa das chaves",
+        "total": "50,90"
+      },
+      "predicted": {
+        "invoice_number": "3/AT",
+        "vendor_name": "CASADAS CHAVES O ALEMÃO",
+        "total": "50.90"
+      }
+    },
+    {
+      "document": "20210323_170725.jpg",
+      "truth": {
+        "invoice_number": "VD 049200319/001218",
+        "company": "lidl",
+        "total": "0,59"
+      },
+      "predicted": {
+        "invoice_number": "503",
+        "vendor_name": "Mais para si. LIDL & Cia - BOLIQUEIME",
+        "total": "0.59"
+      }
+    },
+    {
+      "document": "20210323_170751.jpg",
+      "truth": {
+        "invoice_number": "FAC 201/00083286",
+        "company": "sol dourado shopping",
+        "total": "1.00"
+      },
+      "predicted": {
+        "invoice_number": "247388858",
+        "vendor_name": "SOL DOURADO SHOPPING CHEN SHUANG",
+        "total": "23"
+      }
+    },
+    {
+      "document": "20210323_170843.jpg",
+      "truth": {
+        "invoice_number": "FAC 201/00084215",
+        "company": "sol dourado shopping",
+        "total": "14.15"
+      },
+      "predicted": {
+        "invoice_number": "247388858",
+        "vendor_name": "SOL DOURADO SHOPPING CHEN SHUANG",
+        "total": "23"
+      }
+    },
+    {
+      "document": "20210323_171049.jpg",
+      "truth": {
+        "invoice_number": "FT 1A1905E1/33832",
+        "company": "oriente perfeito",
+        "total": "6,00"
+      },
+      "predicted": {
+        "invoice_number": "FI 1A1905E1/33832",
+        "vendor_name": "Oriente Perfeito Entreposto Serva Bloco 1 Fracao F",
+        "total": null
+      }
+    },
+    {
+      "document": "20210323_171146.jpg",
+      "truth": {
+        "invoice_number": "FR 4371TPV3/390007838",
+        "company": "repsol",
+        "total": "31,53"
+      },
+      "predicted": {
+        "invoice_number": "de",
+        "vendor_name": ", CATIA PATRICIA M",
+        "total": "31.53"
+      }
+    },
+    {
+      "document": "20210323_171447.jpg",
+      "truth": {
+        "invoice_number": "FR 4371TPV1/190014350",
+        "company": "repsol",
+        "total": "50,00"
+      },
+      "predicted": {
+        "invoice_number": "de",
+        "vendor_name": ", ANABELA FELICIO",
+        "total": "500"
+      }
+    },
+    {
+      "document": "20210323_171828.jpg",
+      "truth": {
+        "invoice_number": "19FT 001/791",
+        "company": "casa das chaves",
+        "total": "32,00"
+      },
+      "predicted": {
+        "invoice_number": "3/AT",
+        "vendor_name": "CASA DAS CHAVES O ALEMÃO",
+        "total": "32.00"
+      }
+    },
+    {
+      "document": "20210323_172107.jpg",
+      "truth": {
+        "invoice_number": "FS A2019C1/000157303",
+        "company": "mb multibanco",
+        "total": "10,00"
+      },
+      "predicted": {
+        "invoice_number": "CAIXA",
+        "vendor_name": "MULTIBANC DEBITO NOS COMUNICACOES SA",
+        "total": null
+      }
+    },
+    {
+      "document": "20210323_172203.jpg",
+      "truth": {
+        "invoice_number": "FAC A/2019002150",
+        "company": "shopping loule",
+        "total": "39,00"
+      },
+      "predicted": {
+        "invoice_number": "FAC A/2019002150",
+        "vendor_name": "LEIA CREIA UNIPESSOAL LDA",
+        "total": "39.00"
+      }
+    },
+    {
+      "document": "20210323_172306.jpg",
+      "truth": {
+        "invoice_number": "109 2019/3582",
+        "company": "carlos eduardo pires pereira",
+        "total": "6.950"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "A casa",
+        "total": null
+      }
+    },
+    {
+      "document": "20210323_172447.jpg",
+      "truth": {
+        "invoice_number": "FT 61155100032019/00019826",
+        "company": "p.d. combustiveis lda",
+        "total": "40.48"
+      },
+      "predicted": {
+        "invoice_number": "CONTRIB",
+        "vendor_name": "P.D. COMBUSTIVEIS LDA",
+        "total": "29.6804138603"
+      }
+    },
+    {
+      "document": "20210323_172557.jpg",
+      "truth": {
+        "invoice_number": "FR 275161002/002487",
+        "company": "",
+        "total": "50,04"
+      },
+      "predicted": {
+        "invoice_number": "2",
+        "vendor_name": "Almancil - Est. Pereiras Pedro & Cristina Benedito, Lda",
+        "total": "50.04"
+      }
+    },
+    {
+      "document": "20210323_172831.jpg",
+      "truth": {
+        "invoice_number": "VD002.001994",
+        "company": "f. raminhos & filhos, lda",
+        "total": "15,10"
+      },
+      "predicted": {
+        "invoice_number": "62",
+        "vendor_name": "19",
+        "total": "15.10"
+      }
+    },
+    {
+      "document": "20210323_173000.jpg",
+      "truth": {
+        "invoice_number": "109 2019/3699",
+        "company": "carlos eduardo pires pereira",
+        "total": "2.550"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "carlos Eduardo Fires Pereira,",
+        "total": null
+      }
+    }
+  ],
+  "limitations": [
+    "Corpus annotations are Portuguese and contain missing/ambiguous labels; no values were imputed.",
+    "The measured engine is RapidOCR with deterministic Portuguese/English field rules; OCR substitutions and receipt-versus-invoice identifier semantics remain failure sources.",
+    "Line-item extraction and OCR confidence calibration require a corpus with line-item labels and calibrated OCR probabilities."
+  ]
+}

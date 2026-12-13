@@ -12,19 +12,18 @@
   ],
   "critical_findings": [
     "Historical .env.example secret-like value is present in preserved Git history and requires release-history remediation or documented exception.",
-    "Dependency scanner reports vulnerabilities in the current locked transitive set; remediation requires compatibility review.",
-    "Historical credential candidate requires owner rotation/exception; public evaluation shows the current extractor is not adequate for the selected Portuguese corpus; production ERP deployment evidence is intentionally absent."
+    "Historical credential candidate requires owner rotation/exception; held-out Portuguese document evaluation remains below the requested extraction targets."
   ],
   "evidence": {
     "reference_analysis": {"status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
     "license_review": {"status": "pass", "evidence": ["references/LICENSE_REVIEW.md"]},
     "dependencies": {"status": "pass", "evidence": ["uv.lock", "reports/security-remediation.md"]},
     "tests": {"status": "pass", "evidence": ["tests/"]},
-    "security": {"status": "in_progress", "evidence": ["docs/THREAT_MODEL.md", "SECURITY.md"]},
+    "security": {"status": "in_progress", "evidence": ["docs/THREAT_MODEL.md", "SECURITY.md", "reports/security-remediation.md"]},
     "benchmarks": {"status": "pass", "evidence": ["benchmarks/run_bursar_v2.py", "benchmarks/run_reliability.py", "reports/benchmark-v2.json", "reports/reliability-benchmark.json"]},
-    "review": {"status": "in_progress", "evidence": [".projectforge/STATUS.md", "reports/ui-browser-smoke.md"]},
+    "review": {"status": "pass", "evidence": ["reports/independent-review.md", "reports/ui-browser-smoke.md"]},
     "documentation": {"status": "pass", "evidence": ["docs/V2_ARCHITECTURE.md", "docs/CLAIM_LEDGER.md", "reports/security-remediation.md"]},
     "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml"]},
-    "domain_validation": {"status": "in_progress", "evidence": ["samples/eval_manifest.jsonl", "reports/public-eval-100.json", "reports/erpnext-live-evidence.json"]}
+    "domain_validation": {"status": "in_progress", "evidence": ["samples/eval_manifest.jsonl", "reports/public-eval-100.json", "reports/public-eval-development-100.json", "reports/public-eval-heldout-100.json", "reports/erpnext-live-evidence.json"]}
   }
 }

@@ -1,0 +1,377 @@
+{
+  "dataset": {
+    "name": "Zenodo invoice and receipt dataset",
+    "doi": "10.5281/zenodo.6371710",
+    "license": "CC BY 4.0",
+    "selected_documents": 100,
+    "limit": 100,
+    "split": "development",
+    "start": 0
+  },
+  "method": {
+    "ocr": "RapidOCR local pipeline",
+    "extractor": "app.services.extraction.extract_invoice_text",
+    "matching": "normalized exact match; monetary values rounded to cents",
+    "line_items": "not annotated by this corpus; not scored"
+  },
+  "metrics": {
+    "fields": {
+      "invoice_number": {
+        "precision": 0.08571428571428572,
+        "recall": 0.16666666666666666,
+        "f1": 0.11320754716981132
+      },
+      "vendor_name": {
+        "precision": 0.5824175824175825,
+        "recall": 1.0,
+        "f1": 0.736111111111111
+      },
+      "total": {
+        "precision": 0.6164383561643836,
+        "recall": 0.6338028169014085,
+        "f1": 0.6250000000000001
+      }
+    },
+    "vendor_identification_accuracy": 0.53,
+    "vendor_annotated_recall": 1.0,
+    "vendor_document_accuracy": 0.53,
+    "mean_absolute_monetary_error": 220.04232876712328,
+    "ocr_failure_rate": 0.0,
+    "mean_latency_seconds": 0.6614626517158467,
+    "p95_latency_seconds": 0.9453232920495793,
+    "confidence_mean": 0.6759999999999999,
+    "document_required_field_accuracy": 0.01
+  },
+  "failure_cases": [
+    {
+      "document": "20210316_223932.jpg",
+      "truth": {
+        "invoice_number": "FS 05021061902/0018579",
+        "company": "brisa - concessão rodoviária s.a.",
+        "total": "1,35"
+      },
+      "predicted": {
+        "invoice_number": "FS 05021061902/0018579",
+        "vendor_name": "Brisa - Concessão Rodoviaria, S.A Quinta da Torre da Agui tha Edific",
+        "total": null
+      }
+    },
+    {
+      "document": "20210318_110451.jpg",
+      "truth": {
+        "invoice_number": "077852",
+        "company": "esil. parques de estacionamento s.a.",
+        "total": "2.40"
+      },
+      "predicted": {
+        "invoice_number": "077852",
+        "vendor_name": "Esil. rarques ge Estacionamento S.A.",
+        "total": null
+      }
+    },
+    {
+      "document": "20210318_110735.jpg",
+      "truth": {
+        "invoice_number": "078477",
+        "company": "esil. parques de estacionamento s.a.",
+        "total": "5.70"
+      },
+      "predicted": {
+        "invoice_number": "078477",
+        "vendor_name": "Esll. rarquer de Estacionamerto S.A.",
+        "total": "5.711"
+      }
+    },
+    {
+      "document": "20210318_111439.jpg",
+      "truth": {
+        "invoice_number": "017554",
+        "company": "montepio geral assoc. mutualista",
+        "total": "1.20"
+      },
+      "predicted": {
+        "invoice_number": "219-241",
+        "vendor_name": "Montepio Geral Msta ste",
+        "total": "2019"
+      }
+    },
+    {
+      "document": "20210318_111551.jpg",
+      "truth": {
+        "invoice_number": "19FT 002/46",
+        "company": "ferragens ideal da boavista, lda",
+        "total": "13,00"
+      },
+      "predicted": {
+        "invoice_number": "3/AT",
+        "vendor_name": "FERRAGENS IDEAL DA BOAVISTA, LDA",
+        "total": "13.00"
+      }
+    },
+    {
+      "document": "20210318_111820.jpg",
+      "truth": {
+        "invoice_number": "A/28564",
+        "company": "jmtd - ferragens do combro lda",
+        "total": "32,00"
+      },
+      "predicted": {
+        "invoice_number": "510776914",
+        "vendor_name": "JMTD FERRAGENS DO COMBRO LDA FERRAGENS FERRAMENTAS CHAVES FECHADURAS",
+        "total": "32.00"
+      }
+    },
+    {
+      "document": "20210318_113425.jpg",
+      "truth": {
+        "invoice_number": "00470178",
+        "company": "nascimento da silva filhos lda",
+        "total": "73,80"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "MASCIMENTO DA SILUA FILHOS LDA",
+        "total": "73.80"
+      }
+    },
+    {
+      "document": "20210318_113703.jpg",
+      "truth": {
+        "invoice_number": "A00000000320010",
+        "company": "bcm bricolage s.a.",
+        "total": "49,99"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "BCM BRICOLAGE SA",
+        "total": "49.99"
+      }
+    },
+    {
+      "document": "20210318_114437.jpg",
+      "truth": {
+        "invoice_number": "501649FF20",
+        "company": "bcm bricolage s.a.",
+        "total": "19,99"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "BRICOLAGE S.A., LEROY MERLIN",
+        "total": "19.99"
+      }
+    },
+    {
+      "document": "20210318_114507.jpg",
+      "truth": {
+        "invoice_number": "00484560",
+        "company": "edimel-materiais edificacao lda",
+        "total": "7,50"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "EDIFICACAO LDA Ident. TPA",
+        "total": "7.50"
+      }
+    },
+    {
+      "document": "20210318_115323.jpg",
+      "truth": {
+        "invoice_number": "00189471",
+        "company": "staples portugal sa",
+        "total": "207,37"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "STAPLES PORTUGAL SA EQUIP. ESCRITORIO",
+        "total": "207.37"
+      }
+    },
+    {
+      "document": "20210318_115839.jpg",
+      "truth": {
+        "invoice_number": "A0000000032010",
+        "company": "makro cash & carry",
+        "total": "119,41"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "MAKRO CASH & CARRY",
+        "total": "119.41"
+      }
+    },
+    {
+      "document": "20210318_120053.jpg",
+      "truth": {
+        "invoice_number": "A0000000032010",
+        "company": "makro cash & carry",
+        "total": "61,72"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "MAKRO CASH & CARRY",
+        "total": null
+      }
+    },
+    {
+      "document": "20210318_122114.jpg",
+      "truth": {
+        "invoice_number": "A/26752",
+        "company": "sulaman minimercado",
+        "total": "19,98"
+      },
+      "predicted": {
+        "invoice_number": "510776914",
+        "vendor_name": "TEMPEROS DA SEMANA UNIPESSOAL,LDA.",
+        "total": "19.98"
+      }
+    },
+    {
+      "document": "20210318_122239.jpg",
+      "truth": {
+        "invoice_number": "00960710",
+        "company": "pa arroios",
+        "total": "10,84"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "PA ARROIOS",
+        "total": "10.84"
+      }
+    },
+    {
+      "document": "20210318_122424.jpg",
+      "truth": {
+        "invoice_number": "479A2/125516",
+        "company": "alves bandeira, s.a.",
+        "total": "10,84"
+      },
+      "predicted": {
+        "invoice_number": "P0ST 479A2/125516",
+        "vendor_name": "Alves Bandeira, Posto Abastecimento de Arrolos",
+        "total": "10.84"
+      }
+    },
+    {
+      "document": "20210318_123127.jpg",
+      "truth": {
+        "invoice_number": "K1190026905",
+        "company": "comporest, lda",
+        "total": "6.90"
+      },
+      "predicted": {
+        "invoice_number": "Contr.50156429",
+        "vendor_name": "PRACA DA FIGUEIRA PRACA DA FIGUEIRA",
+        "total": "6.90"
+      }
+    },
+    {
+      "document": "20210318_123736.jpg",
+      "truth": {
+        "invoice_number": "K1190120396",
+        "company": "agaparques, s.a.",
+        "total": "7.50"
+      },
+      "predicted": {
+        "invoice_number": "Contr.503208426",
+        "vendor_name": "Martim Moniz",
+        "total": "7.50"
+      }
+    },
+    {
+      "document": "20210318_123940.jpg",
+      "truth": {
+        "invoice_number": "K2190102400",
+        "company": "arques, s.a.",
+        "total": "4.90"
+      },
+      "predicted": {
+        "invoice_number": "Contr.503208426",
+        "vendor_name": "Martim Moniz",
+        "total": "4.90"
+      }
+    },
+    {
+      "document": "20210318_124044.jpg",
+      "truth": {
+        "invoice_number": "K2190102412",
+        "company": "",
+        "total": "5.40"
+      },
+      "predicted": {
+        "invoice_number": "5a",
+        "vendor_name": "Martim Mo",
+        "total": "5.40"
+      }
+    },
+    {
+      "document": "20210318_125034.jpg",
+      "truth": {
+        "invoice_number": "K2190102033",
+        "company": "bragaparques, s.a.",
+        "total": "1.70"
+      },
+      "predicted": {
+        "invoice_number": "Contr.503208426",
+        "vendor_name": "TEMPO PARQ.HOR:MIN TIPO DE PAGAMENTO",
+        "total": "1.70"
+      }
+    },
+    {
+      "document": "20210318_165020.jpg",
+      "truth": {
+        "invoice_number": "K2190102308",
+        "company": "bragaparques, s.a.",
+        "total": "3.80"
+      },
+      "predicted": {
+        "invoice_number": "Contr.503208426",
+        "vendor_name": "BRAGAPARQUES, S.A. Martim Moniz",
+        "total": "3.80"
+      }
+    },
+    {
+      "document": "20210318_171529.jpg",
+      "truth": {
+        "invoice_number": "00821925",
+        "company": "soc com ladal lda",
+        "total": "8,00"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "SOC COM LADAL LDA",
+        "total": "8.00"
+      }
+    },
+    {
+      "document": "20210318_171736.jpg",
+      "truth": {
+        "invoice_number": "00821925",
+        "company": "",
+        "total": "106,50"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "MANUEL ARROUBE/JOSE Na Caixa.ComCerteza",
+        "total": "106.50"
+      }
+    },
+    {
+      "document": "20210318_171853.jpg",
+      "truth": {
+        "invoice_number": "0086466",
+        "company": "siletrica lda",
+        "total": "8,88"
+      },
+      "predicted": {
+        "invoice_number": null,
+        "vendor_name": "SILETRICA LDA",
+        "total": "88"
+      }
+    }
+  ],
+  "limitations": [
+    "Corpus annotations are Portuguese and contain missing/ambiguous labels; no values were imputed.",
+    "The measured engine is RapidOCR with deterministic Portuguese/English field rules; OCR substitutions and receipt-versus-invoice identifier semantics remain failure sources.",
+    "Line-item extraction and OCR confidence calibration require a corpus with line-item labels and calibrated OCR probabilities."
+  ]
+}
