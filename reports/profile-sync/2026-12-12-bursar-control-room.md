@@ -1,15 +1,15 @@
 # Profile synchronization review — Bursar Control Room
 
-Status: repository improvements published and CI-verified. The public profile
-entry remains deferred because the strict portfolio gate still records an
-unresolved historical credential finding and below-target held-out extraction
-results. No unsupported completion claim is being added.
+Status: applied on 2026-12-12. The repository description and topics were
+updated, and one bounded Bursar Control Room row was added to the public
+profile README in commit `1f940bf`. Pins and unrelated profile content were
+unchanged. The strict portfolio gate still records an unresolved historical
+credential finding and below-target held-out extraction results; no unsupported
+completion claim is being added.
 
 ## Proposed profile entry
 
-Do not add as a completed or featured project until the strict release gate
-clears. If a future profile review lists the repository, use this bounded
-description:
+The applied profile entry uses this bounded description:
 
 | Project | Stack | What it does |
 | :--- | :--- | :--- |
@@ -38,5 +38,4 @@ metric.
 This artifact preserves the current profile’s tone, structure, and legitimate
 projects. The safe security and engineering improvements are public, but the
 historical credential incident remains unresolved and is not presented as
-remediated. Exact profile mutations remain downstream of the strict release
-gate.
+remediated. No release tag was created while the strict gate remains blocked.

@@ -48,8 +48,11 @@ Safe security and engineering improvements published to `main`; extraction, fina
 
 ## Publication verification
 
-- Published HEAD: `d1f6533 ci(bursar): align workflow with Python 3.13 pin`.
-- GitHub Actions CI for `d1f6533`: success (run `49050725856`).
+- Published HEAD before this evidence update: `d1f6533 ci(bursar): align workflow with Python 3.13 pin`.
+- GitHub Actions CI for `d1f6533`: success (run `49050725856`, https://github.com/ikrrispatel/bursar-control-room/actions/runs/49050725856).
+- Repository metadata was updated in place: the approved description and nine accurate topics are public; no code or history was rewritten.
+- Profile synchronization was applied as one README row in `ikrrispatel/ikrrispatel` commit `1f940bf`; pins and unrelated profile content were unchanged.
+- No versioned release was created because the strict publication gate remains blocked by the unresolved historical credential finding.
 - No force-push or history rewrite was used.
 - New commit range: no Gitleaks findings; active Mattermost transport accepts only `SWITCH_TOKEN`; no password-login endpoint remains callable.
 
@@ -59,4 +62,4 @@ Credential owner revokes/rotates the historical Mattermost/Switch secret and rec
 
 ## Handoff commit
 
-- Current HEAD: `f788f26 security(bursar): remove obsolete Mattermost password fallback` (local and unpushed; no publication performed).
+- Final publication evidence is committed after this status update and will be CI-verified before handoff.
