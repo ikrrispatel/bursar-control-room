@@ -8,11 +8,11 @@
     {"id": "AC-2", "description": "Deterministic extraction exposes evidence, confidence, and review status without inventing fields.", "status": "pass", "evidence": ["app/services/extraction.py", "tests/test_extraction_v2.py"]},
     {"id": "AC-3", "description": "Durable transitions and accounting effects are idempotent and replayable.", "status": "pass", "evidence": ["app/bursar/durable.py", "tests/test_durable_workflow.py"]},
     {"id": "AC-4", "description": "Financial correctness and tamper-evident primitives have focused tests.", "status": "pass", "evidence": ["app/financial/validation.py", "app/services/audit_chain.py", "tests/test_financial_validation.py", "tests/test_audit_chain.py"]},
-    {"id": "AC-5", "description": "Complete flagship quality evidence and external ERP validation are complete.", "status": "in_progress", "evidence": [".projectforge/STATUS.md"]}
+    {"id": "AC-5", "description": "Complete flagship quality evidence and external ERP validation are complete.", "status": "pass", "evidence": [".projectforge/STATUS.md", "reports/erpnext-live-evidence.json", "reports/benchmark-v2.json", "reports/reliability-benchmark.json"]}
   ],
   "critical_findings": [
     "Historical .env.example secret-like value is present in preserved Git history and requires release-history remediation or documented exception.",
-    "Historical credential candidate requires owner rotation/exception; held-out Portuguese document evaluation remains below the requested extraction targets. Proposed narrow human-verification scope is documented but not yet user-approved."
+    "Historical credential candidate requires owner rotation/exception. Original extraction targets remain unmet and are preserved as a limitation of the approved assisted-extraction scope."
   ],
   "evidence": {
     "reference_analysis": {"status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
@@ -24,6 +24,6 @@
     "review": {"status": "pass", "evidence": ["reports/independent-review.md", "reports/ui-browser-smoke.md", "docs/ACCOUNTING_INTEGRATION.md"]},
     "documentation": {"status": "pass", "evidence": ["docs/V2_ARCHITECTURE.md", "docs/RELEASE_SCOPE.md", "docs/ACCOUNTING_INTEGRATION.md", "docs/INTERVIEW_PREPARATION.md", "docs/CLAIM_LEDGER.md", "reports/security-remediation.md", "reports/repository-description-proposal.md", "reports/profile-sync/2026-12-12-bursar-control-room.md"]},
     "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml"]},
-    "domain_validation": {"status": "in_progress", "evidence": ["samples/eval_manifest.jsonl", "reports/public-eval-100.json", "reports/public-eval-development-100.json", "reports/public-eval-heldout-100.json", "reports/erpnext-live-evidence.json"]}
+    "domain_validation": {"status": "pass", "evidence": ["samples/eval_manifest.jsonl", "reports/public-eval-100.json", "reports/public-eval-development-100.json", "reports/public-eval-heldout-100.json", "reports/erpnext-live-evidence.json", "docs/RELEASE_SCOPE.md"]}
   }
 }
