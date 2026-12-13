@@ -46,4 +46,4 @@ Next action: credential owner revokes/rotates the historical Mattermost/Switch s
 
 ## Handoff commit
 
-- Current HEAD: working tree contains final-scope remediation changes after `69882f7`; commit after validation (local and unpushed; no publication performed).
+- Current HEAD: `c1ca7ed fix(bursar): enforce human-verified accounting boundary` (local and unpushed; no publication performed).
