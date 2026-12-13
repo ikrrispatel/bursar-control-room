@@ -35,7 +35,7 @@ and total-amount accuracy ≥ 95% were not achieved. The actual results remain i
 and the methodology review. They are not hidden, reweighted, or presented as
 production capability.
 
-## Narrower specification proposed for approval
+## Approved narrower release specification
 
 Release only as a local/reference workflow-control implementation for
 human-verified invoice cases. Supported documents must provide all four
@@ -44,6 +44,7 @@ extraction is routed to review and cannot trigger accounting. Evaluation claims
 are limited to the measured corpus and the reported assisted-extraction
 behavior. ERPNext evidence is sandbox-only.
 
-This narrowing is a proposed scope change, not a waiver of the original gate.
-The strict ProjectForge gate remains blocked by the historical credential until
-the owner rotates or formally assesses it, and publication remains unauthorized.
+This approved narrowing is a scope decision, not a falsification or deletion of
+the original objectives. The strict ProjectForge gate remains blocked by the
+historical credential until the owner rotates or formally assesses it, and
+publication remains blocked by that security finding.
