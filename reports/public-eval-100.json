@@ -1,0 +1,46 @@
+{
+  "dataset": {
+    "name": "Zenodo invoice and receipt dataset",
+    "doi": "10.5281/zenodo.6371710",
+    "license": "CC BY 4.0",
+    "selected_documents": 100,
+    "limit": 100
+  },
+  "method": {
+    "ocr": "RapidOCR local pipeline",
+    "extractor": "app.services.extraction.extract_invoice_text",
+    "matching": "normalized exact match; monetary values rounded to cents",
+    "line_items": "not annotated by this corpus; not scored"
+  },
+  "metrics": {
+    "fields": {
+      "invoice_number": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "vendor_name": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "total": {
+        "precision": 0.21153846153846154,
+        "recall": 0.1896551724137931,
+        "f1": 0.2
+      }
+    },
+    "vendor_identification_accuracy": 0.0,
+    "mean_absolute_monetary_error": 1323.8238461538463,
+    "ocr_failure_rate": 0.0,
+    "mean_latency_seconds": 0.6243702649988699,
+    "p95_latency_seconds": 0.8899844590341672,
+    "confidence_mean": 0.185,
+    "document_required_field_accuracy": 0
+  },
+  "limitations": [
+    "Corpus annotations are Portuguese and contain missing/ambiguous labels; no values were imputed.",
+    "The checked-in deterministic extractor is primarily English-label oriented, so low scores are expected and are evidence, not a claim of multilingual capability.",
+    "Line-item extraction and OCR confidence calibration require a corpus with line-item labels and calibrated OCR probabilities."
+  ]
+}

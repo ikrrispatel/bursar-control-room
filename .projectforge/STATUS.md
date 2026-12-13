@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Research and architecture complete; extraction, financial invariants, durable recovery, and local accounting contract are implemented. Final release evidence remains blocked.
+Research and architecture complete; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are implemented. Portfolio/publication release remains blocked by preserved historical credential exposure and weak multilingual extraction evidence.
 
 ## Completed
 
@@ -18,18 +18,26 @@ Research and architecture complete; extraction, financial invariants, durable re
 - Docker healthcheck, V2 architecture, claim ledger, threat model, and quality manifest added.
 - Confirmed audit findings in `app/services/erp_mock.py`, `app/services/extraction.py`, and `app/bursar/workflow.py`.
 - Added architecture plan, decisions, and reference/license evidence files.
+- Upgraded the locked dependency graph; final Trivy vulnerability scan reports 0 advisories.
+- Scanned all 36 reachable commits for historical secret exposure without printing values; one non-placeholder legacy `SWITCH_PASSWORD` candidate remains in preserved history.
+- Evaluated 100 CC BY Portuguese invoice/receipt images through the actual RapidOCR plus extraction pipeline; results are recorded without imputation in `reports/public-eval-100.json`.
+- Validated a real ERPNext v16.63.0 sandbox post: external ID `ACC-JV-2026-00003`, repeat request `already_posted`, and GL reconciliation true.
+- Benchmarked durable SQLite transitions at 100/1, 100/4, and 500/16 workload/worker configurations.
+- Browser smoke rendered the Streamlit dashboard and verified fixture/simulation labels and persisted case state (`reports/ui-browser-smoke.md`).
+- Final checks: 364 tests passed, Ruff passed, security audit passed, Gitleaks passed, `uv lock --check` passed, `git diff --check` passed, and Trivy reported 0 vulnerabilities/0 Dockerfile misconfigurations.
 
 ## Open blockers
 
-- No external accounting sandbox credentials or service are available; local contract is clearly labeled sandbox.
-- Trivy reports 169 dependency findings in the locked transitive set; upgrade/remediation requires compatibility review.
+- Historical Git history contains one non-placeholder secret-like value in an old `.env.example` commit; credential-owner rotation/exception decision is required before publication.
+- Public evaluation shows the current English-oriented extractor is not yet suitable for the Portuguese corpus: vendor accuracy 0, total F1 0.20, mean absolute monetary error 1323.82, and document required-field accuracy 0.
 - Gitleaks detects generated `.venv` artifacts unless excluded; source audit passes, and `.gitleaks.toml` excludes only the ignored environment.
-- Historical Git history contains a secret-like value in an old `.env.example` commit; history rewrite or release exception is required before publication.
+- The ERPNext evidence is an isolated disposable sandbox, not a production integration; external credentials and operational deployment evidence remain unavailable.
 - Public GitHub publication is not authorized.
+- Strict ProjectForge advanced gate remains red only because the manifest correctly retains the historical credential finding, the measured multilingual extraction gap, and independent review as unresolved; no findings were suppressed.
 
 ## Next action
 
-Next action: resolve dependency advisories and historical-secret release decision, then add representative labeled real-document metrics and an external accounting sandbox contract before marking advanced/portfolio gates complete.
+Next action: obtain the credential owner's rotation/exception decision, improve or scope multilingual extraction against a licensed corpus, and complete independent product/security review before marking portfolio/publication gates complete.
 
 ## Handoff commit
 

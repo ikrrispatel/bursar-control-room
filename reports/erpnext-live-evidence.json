@@ -1,0 +1,18 @@
+{
+  "provider": "ERPNext v16.63.0",
+  "deployment": "official frappe_docker disposable local sandbox",
+  "scope": "isolated test company only; no university or production system access",
+  "request": {
+    "amount": "10.00",
+    "currency": "USD",
+    "debit_account": "Office Rent - BS",
+    "credit_account": "Cash - BS"
+  },
+  "external_transaction_id": "ACC-JV-2026-00003",
+  "post_status": "posted",
+  "repeat_status": "already_posted",
+  "repeat_transaction_id": "ACC-JV-2026-00003",
+  "ledger_reconciled": true,
+  "validation": ["balanced debit and credit", "journal submission", "GL debit equals credit", "stable idempotency lookup"],
+  "limitations": ["sandbox was seeded locally", "session authentication was used only for this disposable run", "not evidence of production ERP availability"]
+}

@@ -146,6 +146,17 @@ def extract_invoice_document(path: str | Path) -> ExtractionResult:
     file_path = Path(path)
     if file_path.suffix.lower() in {".txt", ".md", ".csv"}:
         return extract_invoice_text(file_path.read_text(encoding="utf-8"))
+    if file_path.suffix.lower() in {".jpg", ".jpeg", ".png", ".tiff", ".bmp"}:
+        try:
+            from rapidocr import RapidOCR
+
+            ocr_result = RapidOCR()(file_path)
+            text = "\n".join(ocr_result.txts or ())
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            raise ValueError("image OCR is unavailable or failed") from exc
+        result = extract_invoice_text(text)
+        result.warnings.insert(0, "ocr_fallback:rapidocr")
+        return result
     if file_path.suffix.lower() == ".pdf":
         from app.services.parser import DoclingAdapter, LiteParseAdapter
 

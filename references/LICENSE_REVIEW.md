@@ -8,6 +8,7 @@
 - Docling: MIT, according to upstream package metadata and source SPDX headers; use the already-declared package dependency, no source copied.
 - EasyOCR: requires exact upstream license review before any reuse; no code/assets copied in this change.
 - Tally.Py: requires exact upstream repository/license verification before any reuse; no code copied in this change.
+- Public evaluation corpus: Zenodo record `10.5281/zenodo.6371710`, CC BY 4.0, 813 Portuguese invoice/receipt images with field annotations. Evaluation uses a temporary `/tmp` copy; the dataset is not redistributed in this repository. Attribution and source URL are recorded in the evaluation report.
 
 ## Repository dependencies
 

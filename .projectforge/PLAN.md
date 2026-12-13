@@ -24,10 +24,11 @@
 
 - [x] Baseline checkout, dependency lock verification, onboarding, and 347-test baseline.
 - [x] Audit source evidence and reference/license research.
-- [ ] Extraction and financial domain kernel.
-- [ ] Durable workflow/idempotency/recovery kernel.
-- [ ] Local accounting contract and reconciliation.
-- [ ] Security/audit hardening.
-- [ ] UI and operational evidence.
-- [ ] Adversarial, concurrency, benchmark, and independent review.
-- [ ] Documentation, quality gate, and profile-sync review artifact (no publication).
+- [x] Extraction and financial domain kernel.
+- [x] Durable workflow/idempotency/recovery kernel.
+- [x] Local accounting contract and reconciliation.
+- [x] External ERPNext adapter, sandbox post, idempotency, submission, and GL reconciliation.
+- [x] Security/dependency audit and historical-secret investigation.
+- [x] Representative licensed-document evaluation and reliability benchmarks.
+- [ ] UI browser evidence and independent financial/security/performance review.
+- [ ] Documentation, strict portfolio gate, and profile-sync review artifact (no publication).
