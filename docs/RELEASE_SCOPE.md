@@ -14,6 +14,9 @@ for a finance reviewer. It is not an autonomous financial decision engine.
   reconciliation evidence.
 - A mandatory posting boundary requiring an identified approval plus explicit
   reviewer values for vendor, invoice number, total, currency, and a note.
+- Controlled corrections: original and corrected values, correction reason,
+  evidence references, authenticated reviewer identity, and UTC audit time are
+  retained before a corrected request can post.
 - A read-only dashboard whose fixture data and simulated ledger are labeled as
   such.
 

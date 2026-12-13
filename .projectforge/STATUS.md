@@ -29,6 +29,10 @@ Research and architecture complete; extraction, financial invariants, durable re
 - Browser smoke rendered the Streamlit dashboard and verified fixture/simulation labels and persisted case state (`reports/ui-browser-smoke.md`).
 - Final checks: 364 tests passed, Ruff passed, security audit passed, Gitleaks passed, `uv lock --check` passed, `git diff --check` passed, and Trivy reported 0 vulnerabilities/0 Dockerfile misconfigurations.
 - Final remediation adds a fail-closed posting boundary: no approval, missing reviewer fields, missing/incomplete extraction, or mismatched extracted values can reach accounting. Direct boundary tests cover missing vendor, incorrect amount, unauthorized approval, duplicate protection, and interrupted resume.
+- Final completion pass adds structured Switch approval verification, reviewer-authenticated identity binding, correction reasons/evidence, original-versus-corrected field audit events, SQLite LangGraph checkpoints, chained/serialized JSONL audit writes, and ERPNext idempotency-key validation plus per-key serialization.
+- Added `langgraph-checkpoint-sqlite==3.2.0` with `aiosqlite==0.22.1` and `sqlite-vec==0.1.9`; the lockfile was regenerated and the dependency is used only for durable API workflow checkpoints.
+- Full completion-pass suite: `./.venv/bin/pytest -q` → 376 passed; Ruff across `app benchmarks scripts tests` passed. Submission verification and SQLite reliability benchmarks passed.
+- Current benchmark run on macOS ARM64/Python 3.13.18: synthetic extraction 41,945.13 documents/s and SQLite transitions 5,332.98 cases/s at 250 iterations; reliability measured 3,679.28 cases/s (100/1), 3,688.43 (100/4), and 4,013.97 (500/16), with duplicate accounting effects replayed exactly. These remain local synthetic/reference measurements.
 - Proposed scope is recorded in `docs/RELEASE_SCOPE.md`; the repository description proposal is recorded in `reports/repository-description-proposal.md`. The dashboard now labels fixture data and ledger output as simulation and exposes the accounting gate rather than a simulated posting path.
 - Full post-remediation suite: `./.venv/bin/pytest -q` → 373 passed. Historical candidate commit `f2035128ce778467a518d805734dbd8c0c5eab19` was confirmed present in the current public GitHub repository history by read-only API lookup; the value was not exposed.
 
@@ -37,8 +41,8 @@ Research and architecture complete; extraction, financial invariants, durable re
 - Historical Git history contains one non-placeholder secret-like value in an old `.env.example` commit; credential-owner rotation/exception decision is required before publication.
 - Held-out evaluation remains below the original target: invoice-number F1 0.429, vendor document accuracy 0.57, total F1 0.485, document required-field accuracy 0.02, and mean absolute monetary error 17174.04. The corpus mixes heterogeneous receipts/payment slips with invoice identifiers that are not semantically consistent. These results are preserved and are not a release-quality OCR claim.
 - The ERPNext evidence is an isolated disposable sandbox, not a production integration; external credentials and operational deployment evidence remain unavailable.
-- Public GitHub publication is not authorized.
-- Strict ProjectForge advanced gate remains red only because the manifest correctly retains the historical credential finding, the measured multilingual extraction gap, and independent review as unresolved; no findings were suppressed.
+- Public GitHub publication is authorized in principle but remains blocked by the unresolved historical credential and strict quality gate.
+- Strict ProjectForge portfolio/publication gate remains red because the manifest correctly retains the historical credential finding and the original extraction target gap; no findings were suppressed. The independent review's fixable high/medium findings were remediated.
 
 ## Next action
 
@@ -46,4 +50,4 @@ Next action: credential owner revokes/rotates the historical Mattermost/Switch s
 
 ## Handoff commit
 
-- Current HEAD: `c1ca7ed fix(bursar): enforce human-verified accounting boundary` (local and unpushed; no publication performed).
+- Current HEAD: final hardening changes are uncommitted after `a6ce816`; commit after the final gate (local and unpushed; no publication performed).

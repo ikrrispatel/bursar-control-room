@@ -19,10 +19,10 @@
     "license_review": {"status": "pass", "evidence": ["references/LICENSE_REVIEW.md"]},
     "dependencies": {"status": "pass", "evidence": ["uv.lock", "reports/security-remediation.md"]},
     "tests": {"status": "pass", "evidence": ["tests/"]},
-    "security": {"status": "in_progress", "evidence": ["docs/THREAT_MODEL.md", "SECURITY.md", "reports/security-remediation.md"]},
+    "security": {"status": "in_progress", "evidence": ["docs/THREAT_MODEL.md", "SECURITY.md", "reports/security-remediation.md", "app/services/audit.py", "tests/test_audit.py"]},
     "benchmarks": {"status": "pass", "evidence": ["benchmarks/run_bursar_v2.py", "benchmarks/run_reliability.py", "reports/benchmark-v2.json", "reports/reliability-benchmark.json"]},
-    "review": {"status": "pass", "evidence": ["reports/independent-review.md", "reports/ui-browser-smoke.md"]},
-    "documentation": {"status": "pass", "evidence": ["docs/V2_ARCHITECTURE.md", "docs/RELEASE_SCOPE.md", "docs/CLAIM_LEDGER.md", "reports/security-remediation.md", "reports/repository-description-proposal.md"]},
+    "review": {"status": "pass", "evidence": ["reports/independent-review.md", "reports/ui-browser-smoke.md", "docs/ACCOUNTING_INTEGRATION.md"]},
+    "documentation": {"status": "pass", "evidence": ["docs/V2_ARCHITECTURE.md", "docs/RELEASE_SCOPE.md", "docs/ACCOUNTING_INTEGRATION.md", "docs/INTERVIEW_PREPARATION.md", "docs/CLAIM_LEDGER.md", "reports/security-remediation.md", "reports/repository-description-proposal.md", "reports/profile-sync/2026-12-12-bursar-control-room.md"]},
     "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml"]},
     "domain_validation": {"status": "in_progress", "evidence": ["samples/eval_manifest.jsonl", "reports/public-eval-100.json", "reports/public-eval-development-100.json", "reports/public-eval-heldout-100.json", "reports/erpnext-live-evidence.json"]}
   }

@@ -22,7 +22,9 @@ human-review uncertainty, a Decimal-based financial validation kernel, a
 SQLite durable transition/idempotency kernel, a local accounting contract, and
 tamper-detection primitives. Extraction is assistive and cannot post: an
 authorized reviewer must verify vendor, invoice number, total, currency, and a
-review note before accounting. These are reproducible local capabilities. The
+review note before accounting. OCR corrections require a reason and supporting
+evidence; the authenticated reviewer identity and original/corrected values are
+audited. These are reproducible local capabilities. The
 local accounting sandbox is not an external ERP, synthetic benchmarks are not
 production capacity claims, and the repository does not access university
 financial systems. See [the proposed release scope](docs/RELEASE_SCOPE.md),
@@ -479,7 +481,7 @@ Available routes:
 | `GET` | `/health` | Health check |
 | `POST` | `/runs` | Upload one or more files and start a run |
 | `GET` | `/runs/{run_id}` | Fetch a run result |
-| `POST` | `/runs/{run_id}/approve` | Resume an approval-gated run as approved |
+| `POST` | `/runs/{run_id}/approve` | Resume an approval-gated run with authenticated reviewer verification |
 | `POST` | `/runs/{run_id}/reject` | Resume an approval-gated run as rejected |
 | `GET` | `/runs/{run_id}/audit` | Read audit events for a run |
 
@@ -491,6 +493,13 @@ curl -F "files=@samples/invoice_001_canada_post_sample.pdf" \
   -F "files=@samples/delivery_note_001_bunker_receipt.pdf" \
   http://localhost:8000/runs
 ```
+
+Approval requires a JSON body containing corrected-or-confirmed `vendor_name`,
+`invoice_number`, `total`, `currency`, `reviewer_note`, and at least one
+`evidence_references` value. If a value differs from extraction,
+`correction_reason` is also required. The reviewer identity is derived from the
+authenticated finance-reviewer credential. Switch approvals use the same fields
+as a JSON payload after the case ID.
 
 ## CLI
 
@@ -572,9 +581,11 @@ demo corpus.
 
 ## Current Limitations
 
-- Active API runs are stored in memory and are lost when the server restarts.
-- The LangGraph checkpointer is in-memory.
-- ERP posting is mocked; no live ERP connector is included.
+- API workflow checkpoints are persisted to the configured SQLite checkpoint
+  path (`BURSAR_CHECKPOINT_PATH`) and can resume interrupted approvals after a
+  process restart; in-memory run metadata is only a response cache.
+- ERPNext posting is implemented as a separately deployed adapter and validated
+  against a disposable sandbox; production ERP deployment is not claimed.
 - The review UI is local Streamlit, not a production approval portal.
 - Parser behavior is suitable for prototype evaluation and tests, not certified
   financial document processing.

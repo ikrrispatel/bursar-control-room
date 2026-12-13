@@ -21,6 +21,12 @@ operation. Posting requires an explicit finance approval, a reviewer note, and
 matching non-empty values for vendor, invoice number, total, and currency.
 Missing extraction, missing vendor information, incorrect amounts, and
 inconsistent values fail closed before the accounting adapter is called.
+Reviewers may correct extracted values only with a correction reason and
+supporting evidence references. The original values, corrected values,
+reviewer identity, decision, and UTC audit timestamp are recorded as a separate
+tamper-evident human-verification event. API reviewer identity is derived from
+the authenticated finance-reviewer principal, not accepted from the request
+body.
 `app/financial/validation.py` is the authority for money arithmetic;
 `app/bursar/durable.py` is the executable local recovery/idempotency kernel;
 `app/accounting/contracts.py` defines the external accounting boundary.
