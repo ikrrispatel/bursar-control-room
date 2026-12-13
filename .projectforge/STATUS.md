@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Research and architecture complete; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are implemented. The release scope is now explicitly human-verified workflow execution and reconciliation with assisted extraction. Portfolio/publication release remains blocked by preserved historical credential exposure and pending scope approval.
+Implementation-complete release preparation; extraction, financial invariants, durable recovery, local accounting contract, ERPNext adapter, public-document evaluation, and reliability evidence are preserved. The release scope is explicitly human-verified workflow execution and reconciliation with assisted extraction. Publication remains blocked by preserved historical credential exposure.
 
 ## Completed
 
@@ -44,6 +44,7 @@ Research and architecture complete; extraction, financial invariants, durable re
 - Public GitHub publication is authorized in principle but remains blocked by the unresolved historical credential and strict quality gate.
 - Strict ProjectForge portfolio/publication gate remains red because the manifest correctly retains the historical credential finding and the original extraction target gap; no findings were suppressed. The independent review's fixable high/medium findings were remediated.
 - Final `project_quality_gate.sh --stage portfolio`: executable gates passed; manifest intentionally failed only on `security.status=in_progress` and the non-empty historical-credential critical finding. No publication or GitHub mutation was performed.
+- Removed obsolete Mattermost username/password fallback from active configuration and transport paths. Only provider-issued `SWITCH_TOKEN` is accepted; no password login endpoint remains callable by the application.
 
 ## Next action
 
@@ -51,4 +52,4 @@ Next action: credential owner revokes/rotates the historical Mattermost/Switch s
 
 ## Handoff commit
 
-- Current HEAD: `0a308a5 docs(bursar): align quality manifest with approved scope` (local and unpushed; no publication performed).
+- Current HEAD: release-preparation closure follows `0e7ba2b`; commit below after final validation (local and unpushed; no publication performed).

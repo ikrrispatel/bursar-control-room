@@ -219,11 +219,13 @@ structured message such as:
 
 If the configured agent bridge exposes inbound events, the Bursar runtime
 posts typed findings and a decision request. A finance reviewer would then post
-`approve switch-live-demo`, `reject switch-live-demo
-<reason>`, `request_clarification switch-live-demo`, or
-`override switch-live-demo <reason>`. Only the human event is accepted as a
-decision; the app posts the recorded decision and simulated ledger result back
-through Switch. Offline tests continue to use `LocalFixtureSwitchAdapter`.
+a structured approval such as
+`approve switch-live-demo {"vendor_name":"Acme Supplies","invoice_number":"INV-SWITCH-001","total":"110.00","currency":"USD","reviewer_note":"Verified source invoice.","evidence_references":["invoice.pdf:p1"]}`.
+Reject, clarification, and override remain human commands; approval and
+override require the structured verification payload. Only the human event is
+accepted as a decision; the app posts the recorded decision and simulated
+ledger result back through Switch. Offline tests continue to use
+`LocalFixtureSwitchAdapter`.
 
 Current local verification for `bursar-reviewer` posts the task successfully,
 then receives HTTP 410 because the attempted external client connection is
@@ -264,7 +266,9 @@ and override commands from other users are refused. API clients separately
 use `BURSAR_API_AUTH_MODE=required`, `BURSAR_API_KEY`, and the finance-reviewer
 API-key variables shown in `.env.example`.
 
-The live API boundary exposes:
+The live API boundary exposes token-authenticated Mattermost transport only;
+the obsolete username/password login fallback is not part of the active
+application path. It exposes:
 
 ```text
 POST /switch/messages   # typed invoice-intake message from the Bursar room

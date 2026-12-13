@@ -10,7 +10,7 @@ from app.switch_adapter.agent_config import SwitchAgentConfiguration
 from app.switch_adapter.boundary import LiveMattermostBursarBoundary
 from app.switch_adapter.config import MattermostRelayConfiguration, SwitchConfiguration
 from app.switch_adapter.env import load_env_file
-from app.switch_adapter.http import MattermostSwitchAdapter, SwitchUnauthorizedError
+from app.switch_adapter.http import MattermostSwitchAdapter
 from app.switch_adapter.mattermost_relay import MattermostBursarRelay
 
 ROOM = "bursar-channel"
@@ -302,19 +302,15 @@ def test_mattermost_relay_config_preserves_team_id_precedence(monkeypatch):
     assert configuration.team_name is None
 
 
-def test_mattermost_token_auth_takes_precedence_over_password_fallback(monkeypatch):
+def test_mattermost_relay_uses_token_authentication(monkeypatch):
     monkeypatch.setenv("SWITCH_BASE_URL", "http://mattermost.local")
     monkeypatch.setenv("SWITCH_TOKEN", "bearer-token")
-    monkeypatch.setenv("SWITCH_USERNAME", "user")
-    monkeypatch.setenv("SWITCH_PASSWORD", "local-password")
     monkeypatch.setenv("SWITCH_CHANNEL_ID", ROOM)
     monkeypatch.setenv("SWITCH_TEAM_ID", "team-1")
 
     configuration = MattermostRelayConfiguration.from_env()
 
     assert configuration.token is not None
-    assert configuration.username is not None
-    assert configuration.password is not None
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == f"/api/v4/channels/{ROOM}"
@@ -375,7 +371,7 @@ def test_name_based_configuration_requires_team_without_exposing_token(monkeypat
 def test_missing_relay_credentials_names_only_environment_variables(monkeypatch):
     monkeypatch.setenv("SWITCH_BASE_URL", "http://mattermost.local")
     monkeypatch.setenv("SWITCH_CHANNEL_ID", ROOM)
-    for name in ("SWITCH_TOKEN", "SWITCH_USERNAME", "SWITCH_PASSWORD"):
+    for name in ("SWITCH_TOKEN",):
         monkeypatch.delenv(name, raising=False)
 
     with pytest.raises(
@@ -383,32 +379,17 @@ def test_missing_relay_credentials_names_only_environment_variables(monkeypatch)
     ) as error:
         MattermostRelayConfiguration.from_env()
     assert "SWITCH_TOKEN" in str(error.value)
-    assert "SWITCH_USERNAME" in str(error.value)
-    assert "SWITCH_PASSWORD" in str(error.value)
 
 
-def test_failed_password_login_redacts_credentials():
-    configuration = MattermostRelayConfiguration(
-        base_url="http://mattermost.local",
-        username="user",
-        password="super-secret-password",
-        channel_id=ROOM,
-        team_id="team-1",
-    )
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.path == "/api/v4/users/login"
-        return httpx.Response(401, json={"message": "super-secret-password"})
-
-    adapter = MattermostSwitchAdapter(
-        configuration,
-        httpx.Client(transport=httpx.MockTransport(handler)),
-        max_retries=0,
-    )
-    with pytest.raises(SwitchUnauthorizedError) as error:
-        adapter.create_room("ignored")
-    assert "super-secret-password" not in str(error.value)
-    assert "user" not in str(error.value)
+def test_password_configuration_is_rejected():
+    with pytest.raises(ValueError, match="Extra inputs are not permitted"):
+        MattermostRelayConfiguration(
+            base_url="http://mattermost.local",
+            username="obsolete-user",
+            password="obsolete-password",
+            channel_id=ROOM,
+            team_id="team-1",
+        )
 
 
 def test_project_env_loader_reads_ignored_env_without_overriding_process(
